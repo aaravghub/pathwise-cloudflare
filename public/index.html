@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="author" href="https://aaravgupta.pages.dev"><meta name="author" content="Aarav Gupta">
 <title>Pathwise: your schedule, grades and next steps</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2218%22 fill=%22%230F6B4F%22/%3E%3Cpath d=%22M12 45c10 0 9-18 19-18s7 12 21 12%22 fill=%22none%22 stroke=%22white%22 stroke-width=%226%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2250%22 cy=%2220%22 r=%226%22 fill=%22white%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -154,6 +155,7 @@ details.card{padding:0}details.card>summary{cursor:pointer;font-weight:600;paddi
 .content-wrap.signed-out{margin-left:0}
 body:has(.content-wrap.signed-out) #nav{display:none!important}
 
+footer a{color:inherit}
 footer{padding:40px 24px 48px;text-align:center;color:var(--mute);font-size:13.5px;max-width:720px;margin:0 auto}
 
 /* Accent settings */
@@ -269,7 +271,7 @@ h2{font-size:clamp(30px,3.6vw,44px);letter-spacing:-.035em;line-height:1.05;marg
 <svg class="bg-path" aria-hidden="true" viewBox="0 0 34 34" preserveAspectRatio="xMidYMid slice"><path d="M2 30c7 0 6-14 13-14s4 8 13 8"/><circle cx="28" cy="9" r="3.2"/></svg>
 <nav id="nav" aria-label="More sections"></nav>
 <div class="content-wrap"><div class="w"><div id="topnav" class="topnav" aria-label="Main sections"></div></div><main class="w" id="main"></main></div>
-<footer>Pathwise is a student project and isn’t affiliated with Genesis or any school. Your personal notes, homework, and plans sync to your account when signed in. College ranges, clubs and opportunities are sample data to edit, so always verify with the source.</footer>
+<footer>Pathwise is a student project and isn’t affiliated with Genesis or any school. Your personal notes, homework, and plans sync to your account when signed in. College ranges, clubs and opportunities are sample data to edit, so always verify with the source. Built by <a href="https://aaravgupta.pages.dev" rel="author">Aarav Gupta</a></footer>
 <script>
 const KEY='pathwise:v2',$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
