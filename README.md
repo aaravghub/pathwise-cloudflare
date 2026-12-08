@@ -1,6 +1,6 @@
 # Pathwise — Cloudflare Pages
 
-Built by [Aarav Gupta](https://aaravgupta.pages.dev).
+Built by [Aarav Gupta](https://aaravgupta.me).
 
 This is a separate Cloudflare Pages version of Pathwise. The original Vercel repository and deployment are not modified.
 
