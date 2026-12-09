@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="author" href="https://aaravgupta.me"><meta name="author" content="Aarav Gupta">
 <title>Pathwise: your schedule, grades and next steps</title>
+<meta name="description" content="Pathwise by Aarav Gupta: see today's A or B day schedule, every marking period's grades side by side, GPA and what-if scores for South Brunswick Genesis.">
+<link rel="canonical" href="https://pathwiseweb.pages.dev/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Pathwise"><meta property="og:url" content="https://pathwiseweb.pages.dev/">
+<meta property="og:title" content="Pathwise: your schedule, grades and next steps"><meta property="og:description" content="A student-built grades and schedule app for South Brunswick Genesis, made by Aarav Gupta.">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Pathwise","url":"https://pathwiseweb.pages.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Web","description":"Schedule, grades for every marking period, GPA and what-if scores for South Brunswick Genesis.","author":{"@type":"Person","name":"Aarav Gupta","url":"https://aaravgupta.me"},"creator":{"@type":"Person","name":"Aarav Gupta","url":"https://aaravgupta.me"}}</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2218%22 fill=%22%230F6B4F%22/%3E%3Cpath d=%22M12 45c10 0 9-18 19-18s7 12 21 12%22 fill=%22none%22 stroke=%22white%22 stroke-width=%226%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2250%22 cy=%2220%22 r=%226%22 fill=%22white%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -156,6 +162,7 @@ details.card{padding:0}details.card>summary{cursor:pointer;font-weight:600;paddi
 body:has(.content-wrap.signed-out) #nav{display:none!important}
 
 footer a{color:inherit}
+footer p{margin:0 0 8px}footer .credit{font-size:15px;color:var(--ink)}footer .credit a{font-weight:600;text-decoration-color:var(--acc-text);text-underline-offset:3px}
 footer{padding:40px 24px 48px;text-align:center;color:var(--mute);font-size:13.5px;max-width:720px;margin:0 auto}
 
 /* Accent settings */
@@ -191,16 +198,25 @@ footer{padding:40px 24px 48px;text-align:center;color:var(--mute);font-size:13.5
 .pw-auth-card input,.pw-auth-card select{width:100%}
 
 /* Sign-in loading overlay: the same scene, full screen. */
-#pw-login-loading{position:fixed;inset:0;z-index:9999;background:var(--bg);animation:pw-fade .3s ease both}
-#pw-login-loading::before{content:"";position:absolute;inset:0;background:inherit;background:
-radial-gradient(60vmax 50vmax at 8% -10%,var(--wash-a),transparent 62%),radial-gradient(50vmax 45vmax at 105% 25%,var(--wash-b),transparent 60%)}
-#pw-load-scene{position:absolute;inset:0}
-#pw-load-scene canvas{width:100%;height:100%;display:block}
-.pw-load-panel{position:absolute;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(460px,calc(100% - 32px));padding:20px 22px;border-radius:22px}
-.pw-load-panel h1{font-size:24px;letter-spacing:-.025em;line-height:1.15;margin:0 0 6px}
-.pw-load-panel p{margin:0;color:var(--mute);font-size:14.5px}
-.pw-load-status{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;font-size:14px}
-.pw-load-status i{width:8px;height:8px;border-radius:50%;background:var(--acc);animation:pw-blink 1.2s ease-in-out infinite}
+#pw-login-loading{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:var(--bg);animation:pw-fade .3s ease both}
+.pw-load-inner{width:min(520px,100%)}
+.pw-load-path{width:132px;height:132px;display:block;margin:0 0 18px -10px;overflow:visible}
+.pw-load-path path{fill:none;stroke-width:3.2;stroke-linecap:round}
+.pw-load-path .track{stroke:var(--line)}
+.pw-load-path .draw{stroke:var(--acc-text);stroke-dasharray:1;stroke-dashoffset:1;animation:pw-draw 2.6s cubic-bezier(.6,0,.3,1) infinite}
+.pw-load-path .goal{fill:var(--acc-text);transform-origin:56px 39px;animation:pw-goal 2.6s ease infinite}
+@keyframes pw-draw{0%{stroke-dashoffset:1}55%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+@keyframes pw-goal{0%,45%{transform:scale(.4);opacity:.3}60%,85%{transform:scale(1.25);opacity:1}100%{transform:scale(.4);opacity:.3}}
+#pw-login-loading h1{font:400 clamp(34px,5vw,48px)/1.05 var(--serif);letter-spacing:-.01em;margin:0 0 10px}
+.pw-load-sub{margin:0 0 26px;color:var(--mute);font-size:15px;max-width:44ch}
+.pw-load-steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.pw-load-steps li{position:relative;padding:11px 0 11px 30px;color:var(--mute);font-size:15px;border-top:1px solid var(--rule);transition:color .3s ease}
+.pw-load-steps li::before{content:"";position:absolute;left:4px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;border:1.5px solid var(--line);transition:background-color .3s ease,border-color .3s ease}
+.pw-load-steps li.now{color:var(--ink);font-weight:500}
+.pw-load-steps li.now::before{border-color:var(--acc-text);animation:pw-blink 1.2s ease-in-out infinite}
+.pw-load-steps li.done{color:var(--ink)}
+.pw-load-steps li.done::before{background:var(--acc-text);border-color:var(--acc-text)}
+.pw-load-time{margin:18px 0 0;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 @keyframes pw-fade{from{opacity:0}}
 @keyframes pw-blink{50%{opacity:.35}}
 
@@ -341,7 +357,7 @@ tbody tr:hover td,tr:hover td{background:color-mix(in srgb,var(--panel) 55%,tran
 <svg class="bg-path" aria-hidden="true" viewBox="0 0 34 34" preserveAspectRatio="xMidYMid slice"><path d="M2 30c7 0 6-14 13-14s4 8 13 8"/><circle cx="28" cy="9" r="3.2"/></svg>
 <nav id="nav" aria-label="More sections"></nav>
 <div class="content-wrap"><div class="w"><div id="topnav" class="topnav" aria-label="Main sections"></div></div><main class="w" id="main"></main></div>
-<footer>Pathwise is a student project and isn’t affiliated with Genesis or any school. Your personal notes, homework, and plans sync to your account when signed in. College ranges, clubs and opportunities are sample data to edit, so always verify with the source. Built by <a href="https://aaravgupta.me" rel="author">Aarav Gupta</a></footer>
+<footer><p class="credit">Made by <a href="https://aaravgupta.me" rel="author">Aarav Gupta</a></p><p>Pathwise is a student project and isn’t affiliated with Genesis or any school. Your personal notes, homework and plans sync to your account when signed in. College ranges, clubs and opportunities are sample data to edit, so always verify with the source.</p></footer>
 <script>
 const KEY='pathwise:v2',$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -581,11 +597,16 @@ const rowKey=k=>[k.periodLabel||k.p,norm(k.n),k.start].join('|');
 const dayList=d=>{const src=Array.isArray(S.schedule)&&S.schedule.length?S.schedule:S.courses;const todays=todayScheduleRows();const seen=new Set();/* Genesis returns the same class for every scanned date of a letter day; keep one per period. */const base=(todays.length&&d===S.detectedDay? todays:src).filter(k=>(k.d==='AB'||k.d===d)&&!seen.has(rowKey(k))&&seen.add(rowKey(k)));return base.sort((a,b)=>(+a.p||99)-(+b.p||99)||String(a.periodLabel||'').localeCompare(String(b.periodLabel||''))||String(a.n).localeCompare(String(b.n)))}
 const periodTimes=k=>(k.start&&k.end)?[k.start,k.end]:(PER[(Math.max(1,Math.min(PER.length,+k.p||1)))-1]||PER[0]);
 const periodMinutes=v=>{let m=String(v||'').match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/i);if(!m)return 0;let h=+m[1],mi=+(m[2]||0);if(m[3]){if(h===12)h=0;if(m[3].toUpperCase()==='PM')h+=12;}return h*60+mi};
-function gradeOf(k,wi){const calc=includeWhatIf=>{let t=0,sw=0;(k.cats||[]).forEach(c=>{const it=c.items.filter(i=>includeWhatIf||!i.h),m=it.reduce((a,i)=>a+ +i.m,0);if(m>0){t+=c.w*it.reduce((a,i)=>a+ +i.s,0)/m;sw+=+c.w}});return sw?100*t/sw:null};const has=(k.cats||[]).some(c=>c.items.length),noOfficial=k.g==null||k.g==='';/* No Genesis grade yet (new marking period): use the assignments if any, else null = "No grade yet". */if(noOfficial)return has?(wi?calc(true):calc(false)):null;const official=Number(k.g)||0;if(!has||!wi||!k.cats.some(c=>c.items.some(i=>i.h)))return official;const baseline=calc(false),projected=calc(true);return baseline===null||projected===null?official:official+(projected-baseline)}
+const edited=i=>i.os!==undefined&&(+i.os!==+i.s||+i.om!==+i.m);
+const isWi=i=>i.h||edited(i);
+function gradeOf(k,wi){/* Category-weighted average. baseline = Genesis's own scores; projected = what's on screen now (edited scores and added what-ifs).
+ The official Genesis grade is shifted by (projected - baseline), so edits move it the right way even when Genesis weights differ slightly. */
+const calc=projected=>{let t=0,sw=0;(k.cats||[]).forEach(c=>{const it=(c.items||[]).filter(i=>projected||!i.h).map(i=>projected?[+i.s||0,+i.m||0]:[+(i.os??i.s)||0,+(i.om??i.m)||0]),m=it.reduce((a,x)=>a+x[1],0);if(m>0){t+=(+c.w||0)*it.reduce((a,x)=>a+x[0],0)/m;sw+=+c.w||0}});return sw?100*t/sw:null};
+const has=(k.cats||[]).some(c=>c.items.length),noOfficial=k.g==null||k.g==='';if(noOfficial)return has?calc(!!wi):null;const official=Number(k.g)||0;if(!has||!wi||!k.cats.some(c=>c.items.some(isWi)))return official;const baseline=calc(false),projected=calc(true);return baseline===null||projected===null?official:Math.max(0,official+(projected-baseline))}
 function gpa(wi){let u=0,w=0,c=0;S.courses.forEach(k=>{const raw=gradeOf(k,wi);if(raw==null)return;const g=roundedGrade(raw),p=pts(g)[0],cr=+k.c||1,bonus=g>=70?(S.w[k.l]||0):0;u+=p*cr;w+=(p+bonus)*cr;c+=cr});return c?{u:u/c,w:w/c}:{u:0,w:0}}
 const pctTxt=it=>+it.m>0?(100*it.s/it.m).toFixed(1)+'%':'—';
 const gtxt=g=>g==null?'No grade yet':roundedGrade(g)+'% · '+pts(g)[1];
-const hasWi=()=>S.courses.some(k=>k.cats.some(c=>c.items.some(i=>i.h)));
+const hasWi=()=>S.courses.some(k=>k.cats.some(c=>c.items.some(isWi)));
 const stat=(l,v,d)=>`<div class="card"><div class="lbl">${l}</div><div class="big">${v==null?'—':v.toFixed(2)}</div>${d!=null?`<div class="${d>=0?'up':'dn'}">${d>=0?'+':''}${d.toFixed(2)} vs now</div>`:'<div class="mu">&nbsp;</div>'}</div>`;
 const chips=a=>a.map(x=>`<span class="chip">${GOALS[x]||'All students'}</span>`).join('');
 const goalSel=()=>`<label>I want to go into <select data-act="goal" aria-label="Field">${Object.entries(GOALS).map(([k,v])=>`<option value="${k}" ${S.goal===k?'selected':''}>${v}</option>`).join('')}</select></label>`;
@@ -616,7 +637,7 @@ return`<button class="btn" data-act="back">← All classes</button><h2>${esc(k.n
 <div class="g4"><div class="card"><div class="lbl">Grade with what-ifs</div><div class="big" id="cg">${gtxt(gradeOf(k,1))}</div></div><div class="card"><div class="lbl">Actual grade</div><div class="big" id="ca">${gtxt(gradeOf(k,0))}</div></div></div>
 <h3>Category weights</h3><div class="card"><div class="row">${k.cats.map((c,ci)=>`<label>${esc(c.n)} <input type="number" min="0" max="100" value="${c.w}" data-f="cw" data-i="${i}" data-c="${ci}" aria-label="${esc(c.n)} weight"> %</label>`).join('')}</div>
 <div class="row sp"><span class="mu" id="ws">Total ${k.cats.reduce((a,c)=>a+ +c.w,0)}%</span><button class="btn" data-act="rw">Reset to Genesis weights (${k.cats.map(c=>c.gw).join('/')})</button></div></div>
-<h3>Assignments & tests</h3><p class="mu">Enter each score and the points possible. Upcoming tests can be added as what-if scores to see what you need.</p>${!k.cats.some(c=>c.items.length)?'<p class="mu">Genesis returned the class average but no individual assignment scores for this class. This usually means the assignment-detail link was not exposed in the gradebook response; you can add scores below.</p>':''}${k.cats.map((c,ci)=>`<div class="card sc sp"><div class="lbl">${esc(c.n)} · ${c.w}%</div><table>${c.items.map((it,j)=>`<tr><td>${esc(it.n)}${it.due?' <span class="mu">· '+esc(it.due)+'</span>':''}${it.h?' <span class="chip w">what-if</span>':''}</td><td><input type="number" value="${it.s}" data-f="is" data-i="${i}" data-c="${ci}" data-j="${j}" aria-label="Score"></td><td>/ <input type="number" value="${it.m}" data-f="im" data-i="${i}" data-c="${ci}" data-j="${j}" aria-label="Out of"></td><td class="pct">${pctTxt(it)}</td><td><label class="t"><input type="checkbox" data-f="ih" data-i="${i}" data-c="${ci}" data-j="${j}" ${it.h?'checked':''}> what-if</label></td><td><button class="btn" data-act="deli" data-i="${i}" data-c="${ci}" data-j="${j}">Delete</button></td></tr>`).join('')||'<tr><td class="mu">No assignments yet.</td></tr>'}</table></div>`).join('')}
+<h3>Assignments & tests</h3><p class="mu">Enter each score and the points possible. Upcoming tests can be added as what-if scores to see what you need.</p>${!k.cats.some(c=>c.items.length)?'<p class="mu">Genesis returned the class average but no individual assignment scores for this class. This usually means the assignment-detail link was not exposed in the gradebook response; you can add scores below.</p>':''}${k.cats.map((c,ci)=>`<div class="card sc sp"><div class="lbl">${esc(c.n)} · ${c.w}%</div><table>${c.items.map((it,j)=>`<tr><td>${esc(it.n)}${it.due?' <span class="mu">· '+esc(it.due)+'</span>':''}${it.h?' <span class="chip w">what-if</span>':edited(it)?' <span class="chip w">edited · was '+it.os+'/'+it.om+'</span>':''}</td><td><input type="number" value="${it.s}" data-f="is" data-i="${i}" data-c="${ci}" data-j="${j}" aria-label="Score"></td><td>/ <input type="number" value="${it.m}" data-f="im" data-i="${i}" data-c="${ci}" data-j="${j}" aria-label="Out of"></td><td class="pct">${pctTxt(it)}</td><td><label class="t"><input type="checkbox" data-f="ih" data-i="${i}" data-c="${ci}" data-j="${j}" ${it.h?'checked':''}> what-if</label></td><td><button class="btn" data-act="deli" data-i="${i}" data-c="${ci}" data-j="${j}">Delete</button></td></tr>`).join('')||'<tr><td class="mu">No assignments yet.</td></tr>'}</table></div>`).join('')}
 <h3>Class target & progress</h3><div class="card"><div class="row">Target grade <input id="ktarget" type="number" min="0" max="100" value="${k.target??90}" aria-label="Target grade percent"> % <button class="btn p" data-act="settarget">Save target</button></div><p class="mu">Pathwise compares your current grade with this target. Course eligibility cutoffs vary by school, so use the percentage your counselor or course guide gives you.</p><div id="targetstatus" class="sp"></div></div><h3>Add an assignment or upcoming test</h3><div class="card"><div class="row"><select id="ac" aria-label="Category">${opts}</select><input id="an" placeholder="Test / assignment name" aria-label="Name"><input id="as" type="number" placeholder="Score / what-if" aria-label="Score"><span>/</span><input id="am" type="number" value="100" aria-label="Points possible"><input id="adue" type="date" aria-label="Test date"><label class="t"><input type="checkbox" id="ah" checked> what-if</label><button class="btn p" data-act="addi">Add</button></div></div>
 <h3>What do I need?</h3><div class="card"><div class="row">I want <input id="ct" type="number" value="90" aria-label="Target grade"> % with one more <select id="cc" aria-label="Category">${opts}</select> worth <input id="cm" type="number" value="100" aria-label="Points"> pts</div><p class="big" style="font-size:20px" id="cr"></p></div>`}
 const MPS=['MP1','MP2','MP3','MP4'];
@@ -627,9 +648,9 @@ const order=[...rows.values()].sort((x,y)=>(x.by[cur]?0:1)-(y.by[cur]?0:1)||Stri
 const val=(mp,k)=>{if(!k)return null;const g=mp===cur?gradeOf(k,1):(k.g==null||k.g===''?gradeOf(k,0):+k.g);return g==null?null:roundedGrade(g)};
 const cell=(mp,k)=>{if(!k)return`<td class="mpc na">—</td>`;const g=val(mp,k);return`<td class="mpc${mp===cur?' on':''}">${g==null?'<span class="mu">No grade</span>':`<b>${g}</b><span class="lt">${pts(g)[1]}</span>`}</td>`};
 const head=mp=>{const has=!!mpCourses(mp);return`<th class="mpc${mp===cur?' on':''}">${has?`<button class="mph" data-act="mp" data-v="${mp}" aria-pressed="${mp===cur}">${mp}${mp===S.currentMp&&mp!==cur?' <i>now</i>':''}</button>`:`<span class="mu">${mp}</span>`}</th>`};
-return`<div class="card sc mpt"><table><tr><th>Class</th>${MPS.map(head).join('')}<th class="mpc">Year</th><th>Target</th></tr>${order.map(({k,by})=>{const own=by[cur],i=own?S.courses.indexOf(own):-1,gs=MPS.map(mp=>val(mp,by[mp])).filter(x=>x!=null),yr=gs.length?Math.round(gs.reduce((a,x)=>a+x,0)/gs.length):null,g=own?val(cur,own):null,tg=+((own||k).target??90),behind=g!=null&&g<tg;
-return`<tr><td>${i>=0?`<button class="lk" data-act="open" data-v="${i}">${esc(k.n)}</button>`:esc(k.n)}<div class="mu">${esc(k.l)}${k.t?' · '+esc(k.t):''}</div></td>${MPS.map(mp=>cell(mp,by[mp])).join('')}<td class="mpc yr">${yr==null?'—':`<b>${yr}</b><span class="lt">${pts(yr)[1]}</span>`}</td><td>${own?`<span class="chip ${behind?'w':''}">${g==null?'No grade yet':behind?'Below '+tg+'%':'On track'}</span>${own.cats.some(c=>c.items.some(x=>x.h))?' <span class="chip w">what-if</span>':''}`:''}</td></tr>`}).join('')}</table></div>
-<p class="mu">Click a period to make it the one you edit and the one your GPA uses; click a class to see its assignments and try what-ifs. Year is the average of the periods shown, not an official final grade.</p>`}
+return`<div class="card sc mpt"><table><tr><th>Class</th>${MPS.map(head).join('')}<th class="mpc">Year</th><th>Target</th></tr>${order.map(({k,by})=>{const own=by[cur],i=own?S.courses.indexOf(own):-1,gs=MPS.map(mp=>val(mp,by[mp])).filter(x=>x!=null),fg=MPS.map(mp=>by[mp]&&by[mp].fg).find(x=>x!=null),yr=fg!=null?Math.round(+fg):gs.length?Math.round(gs.reduce((a,x)=>a+x,0)/gs.length):null,g=own?val(cur,own):null,tg=+((own||k).target??90),behind=g!=null&&g<tg;
+return`<tr><td>${i>=0?`<button class="lk" data-act="open" data-v="${i}">${esc(k.n)}</button>`:esc(k.n)}<div class="mu">${esc(k.l)}${k.t?' · '+esc(k.t):''}</div></td>${MPS.map(mp=>cell(mp,by[mp])).join('')}<td class="mpc yr">${yr==null?'—':`<b>${yr}</b><span class="lt">${pts(yr)[1]}</span>`}</td><td>${own?`<span class="chip ${behind?'w':''}">${g==null?'No grade yet':behind?'Below '+tg+'%':'On track'}</span>${own.cats.some(c=>c.items.some(isWi))?' <span class="chip w">what-if</span>':''}`:''}</td></tr>`}).join('')}</table></div>
+<p class="mu">Click a period to make it the one you edit and the one your GPA uses; click a class to see its assignments and try what-ifs. Year is Genesis’s projected final grade when it has one, otherwise the average of the periods shown.</p>`}
 V.grades=()=>S.open!=null?detail():`<h2>Grades</h2>${recentGradesHtml()}<div class="g4">${gbox()}</div>${mpTable()}
 <p class="mu">Weighting: AP +${S.w.AP}, Honors +${S.w.Honors}. Change it in Settings.</p>`;
 V.notes=()=>{const n=S.notes,hw=n.hw.map((h,i)=>({h,i})).sort((a,b)=>(a.h.d||'9').localeCompare(b.h.d||'9'));
@@ -720,7 +741,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-act]
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.act&&(t.tagName==='SELECT'||t.type==='checkbox'||t.type==='time'))act(t)});
 document.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;
 if(f){const k=S.courses[t.dataset.i],c=t.dataset.c,j=t.dataset.j,v=t.type==='checkbox'?(t.checked?1:0):t.value;
-if(f==='is'||f==='im'){k.cats[c].items[j][f==='is'?'s':'m']=v===''?0:+v;const pc=t.closest('tr')?.querySelector('.pct');if(pc)pc.textContent=pctTxt(k.cats[c].items[j]);updG()}
+if(f==='is'||f==='im'){const it0=k.cats[c].items[j];if(!it0.h&&it0.os===undefined){it0.os=+it0.s;it0.om=+it0.m}/* keep Genesis's score so an edit counts as a what-if */it0[f==='is'?'s':'m']=v===''?0:+v;const pc=t.closest('tr')?.querySelector('.pct');if(pc)pc.textContent=pctTxt(k.cats[c].items[j]);updG()}
 else if(f==='ih'){k.cats[c].items[j].h=v;save();render();return}
 else if(f==='cw'){k.cats[c].w=+v||0;updG()}
 else if(f==='name'){S.name=v}
