@@ -24,6 +24,10 @@ ok('/app?demo=1 -> demo state, URL /app', !!demo && r.url.pathname === '/app' &&
 const seen = await r.page.evaluate(() => localStorage.getItem('pathwise:seen-app')).catch(() => null);
 ok('app boot sets seen-app', seen === '1', seen);
 await r.ctx.close();
+r = await visit('/app?demo=1');
+const dm = await r.page.evaluate(() => { TAB = 'grades'; render(); return { a: mpCourses('MP1').length, b: mpCourses('MP2').length, g: gpa(0, mpCourses('MP1')).u, rows: document.querySelectorAll('.mpt tbody tr').length }; }).catch(e => ({ err: String(e) }));
+ok('demo has MP1/MP2 data, sane GPA, MP table rows', dm.a === 8 && dm.b === 8 && dm.g >= 3 && dm.g <= 4 && dm.rows >= 8, JSON.stringify(dm));
+await r.ctx.close();
 r = await visit('/app');
 ok('no 404s on /app', r.bad.length === 0 && r.url.pathname === '/app', r.bad.join(', ') || r.url.href); await r.ctx.close();
 await br.close();
