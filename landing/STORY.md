@@ -18,13 +18,13 @@ Copy: Pathwise
 Beat: "a student made this, and it is real." Calm, confident, readable in the first three seconds.
 Visual: the giant "Pathwise" display word (aria-hidden) across the top. Below it, the phone in the left zone showing today.png: "Good morning, Demo.", the big "A day", the clock and "In class: World History". The headline, sub and both buttons sit on the text axis to the right. The phone leans a few degrees toward the cursor.
 Motion: three-hero + split-text. The phone starts small and deep in perspective and comes forward to full size (depth). On scroll the "Pathwise" letters split apart sideways, left half to the left and right half to the right, opening the way into the story. Mouse tilt on the phone from here to the end.
-Copy: Made by a student, for students. / Pathwise reads Genesis and shows South Brunswick students their A/B-day schedule, every marking period, what-if grades and a planner. / Buttons: "Try the demo" (/app?demo=1, no login) and "Sign in with Genesis" (/app).
+Copy: Pathwise, made by a student for students. (the visible h1; it names the business, ruled by the coordinator over the 32-character limit) / Pathwise reads Genesis and shows South Brunswick students their A/B-day schedule, every marking period, what-if grades and a planner. / Buttons: "Try the demo" (/app?demo=1, no login) and "Sign in with Genesis" (/app). / Not visible: the spec's sentence "Pathwise: grades and schedule for South Brunswick students, built by a student." goes in `<title>` and the meta description.
 
 ## Act 2 - The worry
 Beat: the honest reason it exists. Unease, then relief.
 Visual: the phone enters from the left edge showing signin.png: "Sign in with Genesis", the South Brunswick High School picker, the username and password fields, "Sign in" and "Use the demo student". On the text axis: the worry line large, a short paragraph, then the two safety lines as a small two-row board with hairlines between rows.
 Motion: the phone slides in from the left (x) with a slight turn that settles flat as it lands. The worry line fills word by word from pale to full ink as you scroll, so reading speed follows the scroll.
-Copy: Is someone stealing my login? / That's what I wondered every time I checked my GPA. The other grade sites I tried, like GradesCount, felt hard to use and unsafe, and I never knew where my password went. So I built Pathwise to handle it plainly. / Safety board, verbatim: "The Genesis password is never saved on Pathwise's server. It is used to sign in to Genesis." and "To stay signed in, the browser holds an encrypted token (AES-GCM) that only the Pathwise server can open. It expires, and tampering voids it."
+Copy: Is someone stealing my login? / That's what I wondered every time I checked my GPA. I didn't feel safe typing my Genesis password into other grade apps. So I built Pathwise to handle it plainly. / Safety board, verbatim: "The Genesis password is never saved on Pathwise's server. It is used to sign in to Genesis." and "To stay signed in, the browser holds an encrypted token (AES-GCM) that only the Pathwise server can open. It expires, and tampering voids it."
 
 ## Act 3 - Today
 Beat: the everyday use. "Oh, that's the thing I check between classes."
@@ -40,9 +40,9 @@ Copy: What do I need on the next test? / Type in a score you might get and your 
 
 ## Act 5 - The big moment
 Beat: the reveal. "Every marking period at once."
-Visual: the full-colour block page (#1F7A58, white ink). The phone turns over and its back face becomes mpgrid.png opened wide: the table "Class, MP1, MP2, MP3, MP4" with Art Foundations 94 A then 95 A, Biology I 91 A- then 94 A, Computer Science 95 A then 97 A, English 10 90 A- then 92 A-, MP3 and MP4 shown as dashes, and the current MP2 column highlighted. The crop includes the GPA cards above the table (the app shows Unweighted GPA and Weighted GPA there).
+Visual: the full-colour block page (#1F7A58, white ink). The phone turns over and its back face becomes mpgrid.png opened wide: the table "Class, MP1, MP2, MP3, MP4" with Art Foundations 94 A then 95 A, Biology I 91 A- then 94 A, Computer Science 95 A then 97 A, English 10 90 A- then 92 A-, MP3 and MP4 shown as dashes, and the current MP2 column highlighted. Above the table: the MP1, MP2 and Year (combined) tabs with MP1 selected, and the cards "GPA (MP1) 3.67" and "GPA with what-ifs" (a dash).
 Motion: the phone flips on the Y axis (rotateY 0 to 180 degrees) as the act pins, and on the far side it widens from phone width into the full grid; the MP1 to MP4 columns slide out sideways from behind the class names, one after another, as if the phone unfolded into a report card.
-Copy: Every marking period at once. / MP1 to MP4 side by side for every class, with your GPA above them. One table instead of checking each marking period on its own.
+Copy: Every marking period at once. / MP1 to MP4 side by side for every class, with your GPA on top for each marking period or the whole year. One table instead of checking each marking period on its own.
 
 ## Act 6 - Where to next
 Beat: looking ahead. From "how am I doing" to "where am I going".
@@ -59,12 +59,12 @@ Copy: Built for Neighborhood Hacks. / It didn't win. Hundreds of students use it
 ## Facts used (source for each)
 - Pathwise is a student-built app for South Brunswick High School that reads Genesis - BRIEF.md ("Pathwise, a student-built app for South Brunswick High School. It reads Genesis...")
 - Features: A/B-day schedule, MP1 to MP4 grades, what-if grades, course, college and club planner - BRIEF.md, and the screenshots in public/landing/img/
-- Other tools such as GradesCount felt hard to use and unsafe - BRIEF.md ("it was difficult and unsafe to use other things like gradescount")
+- Other grade apps did not feel safe to type a Genesis password into - BRIEF.md ("it was difficult and unsafe to use other things like gradescount"); no other app is named on the page
 - Worry about credentials being stolen when checking GPA; not knowing the grade needed for the next class; no place to organise colleges and clubs - BRIEF.md (the user's own sentence)
 - Built for Neighborhood Hacks; it didn't win - BRIEF.md ("it didn't win")
 - Hundreds of students use it - BRIEF.md ("100s of students use it"); the only usage figure on the page
 - The Genesis password is never saved on Pathwise's server and is used to sign in to Genesis - functions/api/login.js and lib/genesis.js (the password goes only to `g.login()`, which posts it to Genesis's j_security_check, and to `seal()`; the server returns only the sealed token as `data.session` and stores no copy)
 - The browser holds an AES-GCM encrypted token only the server can open; it expires; tampering voids it - lib/session.js (`seal()` encrypts with AES-GCM under SESSION_SECRET or a server-held key, `exp` = 30 days; `credentials()` rejects expired tokens and treats a failed decrypt as signed out)
-- Unweighted and Weighted GPA shown in the grades view - public/app/index.html (`stat('Unweighted GPA'...)`, `stat('Weighted GPA'...)`)
+- GPA card per marking period above the MP table ("GPA (MP1) 3.67", tabs MP1, MP2, Year (combined)), MP2 the current period - public/landing/img/mpgrid.png (demo student)
 - Demo link /app?demo=1 and sign-in at /app - docs/superpowers/specs/2026-12-09-landing-design.md (Decided structure)
 - Credit "Built by Aarav Gupta" to https://aaravgupta.me - BRIEF.md (Credit)
