@@ -13,3 +13,21 @@
   Take: one device stays centre stage while its screen content swaps per beat, with copy kept beside the device and never on it. That is our thread: the phone stays, and the screens change.
 - https://linear.app/
   Take: restraint. Flat surfaces, hairline borders, near-black type on a light ground, and accent colour only on data. It answers "too much AI look" with no glows or gradient orbs.
+
+## Revision 1 - "why is the entire page so empty its sad ... not enough data"
+
+- https://21st.dev/@kavikatiyar/components/bento-product-features
+  Take: a dense bento grid of every feature, each tile with a real crop and a one-line job. Pathwise currently shows only 6 features, one per screen.
+- https://21st.dev/@olewandowski1/components/comparison-3
+  Take: grouped rows of check and value cells, used for "what Pathwise does with your login" (stored? changes Genesis? expires?), with facts from the code.
+- https://21st.dev/@aloksivastava1025/components/cue-split-panel-image-synced-faq-features
+  Take: a two-panel FAQ whose open question cross-fades the matching screenshot, so the close carries real answers instead of empty space.
+
+## Revision 2 - "there is one singular page that has so much data and everything else is empty"
+
+- https://21st.dev/@olewandowski1/components/features-2
+  Take: each row pairs an eyebrow, a headline, a short list and one highlight stat. Every act now gets its own eyebrow, stat and detail rows, instead of all the detail sitting in one index section.
+- https://21st.dev/@8starlabs/components/partition-bar
+  Take: a segmented bar for parts of a whole. In Act 4 it shows the demo class's category weights (Genesis 50/20/20/10).
+- https://21st.dev/@felipemenezes098/components/the-item-one/items-stat-rows
+  Take: label and value rows with hairlines. Act 3's "right now" facts and Act 5's real MP1/MP2 table, set as print-style rows.

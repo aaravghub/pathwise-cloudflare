@@ -120,6 +120,11 @@
       gsap.to('.display .r', { xPercent: 45, ease: 'none', scrollTrigger: { ...st } });
       gsap.fromTo(words, { opacity: .18 }, { opacity: 1, stagger: .1, ease: 'none',
         scrollTrigger: { trigger: '[data-words]', start: 'top 85%', end: 'top 35%', scrub: true } });
+      // fact strip wipes in from the left; feature tiles arrive on a diagonal, row by row
+      gsap.fromTo('.facts > div', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', stagger: .12, ease: 'none',
+        scrollTrigger: { trigger: '.facts', start: 'top 95%', end: 'top 70%', scrub: true } });
+      gsap.fromTo('.tile', { x: 40, y: 60, opacity: 0 }, { x: 0, y: 0, opacity: 1, stagger: .06, ease: 'power2.out',
+        scrollTrigger: { trigger: '.tiles', start: 'top 85%', end: 'top 25%', scrub: true } });
     };
     // Act 4 cards rise into a stack and the edited score rolls 94 -> 100 (onUpdate of the timeline's own trigger)
     const stack = st => {
@@ -253,3 +258,10 @@
   const start = () => { try { boot(); } catch (e) { rescue(e); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+// FAQ: the open question picks the phone's screen (ref: split-panel FAQ)
+document.querySelectorAll('[data-faq]').forEach(d => d.addEventListener('toggle', () => {
+  if (!d.open) return;
+  document.querySelectorAll('[data-faq]').forEach(o => { if (o !== d) o.open = false; });
+  document.querySelectorAll('.fq').forEach(i => i.classList.toggle('on', i.dataset.fq === d.dataset.faq));
+}));
