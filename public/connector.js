@@ -22,7 +22,9 @@
     if (!n && row) { n = document.createElement('p'); n.id = 'pw-msg'; n.className = 'mu'; n.setAttribute('role', 'alert'); row.after(n); }
     if (n) n.textContent = msg;
   };
-  let loadScene = null;
+  // Sign-in is one long request, so the stages advance on a clock (labelled as typical, never as measured progress).
+  const LOAD_STEPS = [[0,'Signing in to Genesis'],[4,'Reading your gradebook, MP1 to MP4'],[10,'Pulling assignments for each class'],[22,'Matching your A and B day schedule']];
+  let loadTimer = null;
   function showLoginLoading() {
     let overlay = document.getElementById('pw-login-loading');
     if (!overlay) {
@@ -30,12 +32,16 @@
       overlay.id = 'pw-login-loading';
       overlay.setAttribute('role', 'status');
       overlay.setAttribute('aria-live', 'polite');
-      overlay.innerHTML = '<div id="pw-load-scene"></div><div class="pw-load-panel"><h1>Getting your school day ready</h1><p>Signing in to Genesis and collecting your grades and schedule. Keep this tab open.</p><div class="pw-load-status"><i aria-hidden="true"></i><span id="pw-load-status-text">Connecting to Genesis…</span></div></div>';
+      overlay.innerHTML = '<div class="pw-load-inner"><svg class="pw-load-path" viewBox="0 0 64 64" aria-hidden="true"><path class="track" d="M8 46c12 0 10-21 23-21s9 14 25 14"/><path class="draw" pathLength="1" d="M8 46c12 0 10-21 23-21s9 14 25 14"/><circle class="goal" cx="56" cy="39" r="3.2"/></svg>'
+        + '<h1>Getting your school day ready</h1><p class="pw-load-sub">Pathwise is reading Genesis for you. This usually takes 20 to 40 seconds; keep this tab open.</p>'
+        + '<ol class="pw-load-steps">' + LOAD_STEPS.map(([,t]) => '<li>' + t + '</li>').join('') + '</ol>'
+        + '<p class="pw-load-time"><span id="pw-load-status-text">Connecting to Genesis…</span> · <span id="pw-load-secs">0 s</span></p></div>';
       document.body.appendChild(overlay);
-      const el = document.getElementById('pw-load-scene');
-      loadScene = import('./ladder.js')
-        .then(m => m.mountLadder(el, { dark: document.documentElement.dataset.theme === 'dark', labels: ['Schedule', 'Grades', 'GPA', 'Notes', 'Next steps'] }))
-        .catch(() => null);
+      const t0 = Date.now(), items = overlay.querySelectorAll('.pw-load-steps li');
+      const tick = () => { const s = (Date.now() - t0) / 1000; let cur = 0; LOAD_STEPS.forEach(([at], i) => { if (s >= at) cur = i; });
+        items.forEach((li, i) => { li.className = i < cur ? 'done' : i === cur ? 'now' : ''; });
+        const el = document.getElementById('pw-load-secs'); if (el) el.textContent = Math.floor(s) + ' s'; };
+      tick(); loadTimer = setInterval(tick, 500);
     }
     document.body.style.overflow = 'hidden';
     const b = document.querySelector('button[data-act="login"]');
@@ -44,7 +50,7 @@
   function hideLoginLoading() {
     const overlay = document.getElementById('pw-login-loading');
     if (overlay) overlay.remove();
-    if (loadScene) { loadScene.then(h => h && h.destroy()); loadScene = null; }
+    clearInterval(loadTimer); loadTimer = null;
     document.body.style.overflow = '';
     const b = document.querySelector('button[data-act="login"]');
     if (b) b.disabled = false;
@@ -64,7 +70,7 @@
     const n = new Notification('Pathwise: grades changed', { body:'Genesis has new or updated grade information. Open Pathwise to review it.' });
     n.onclick = () => { window.focus(); n.close(); };
   }
-  const PERSONAL_KEYS = ['notes','done','myClubs','schoolCourses','targets','goal','w','day','clock','tourDone','customColleges','collegeStatus','clubStatus','personalEvents','show','q','st','cw','wi','markingPeriod','currentMp'];
+  const PERSONAL_KEYS = ['notes','done','myClubs','schoolCourses','targets','goal','w','day','clock','tourDone','customColleges','collegeStatus','clubStatus','personalEvents','show','q','st','cw','wi','markingPeriod','currentMp','gpaScope'];
   let cloudReady = false, suppressCloudSave = false, cloudTimer = 0, cloudSaveBusy = false, cloudSaveAgain = false;
   const personalSnapshot = () => {
     const data = {};
@@ -123,7 +129,7 @@
     // Merge per period: keep targets and hand-added grades, and keep saved assignments for periods Genesis sent grades-only.
     const hydrate = (incoming, prev) => { const old = new Map((prev || []).map(k => [k.n,k])); return (incoming || []).map(raw => {
       const k = structuredClone(raw), o = old.get(k.n); k.target = o && Number.isFinite(+o.target) ? +o.target : 90;
-      if (o && !(k.cats || []).length && (o.cats || []).length) k.cats = structuredClone(o.cats);
+      if (o && o.mp && o.mp === k.mp && !(k.cats || []).length && (o.cats || []).length) k.cats = structuredClone(o.cats);   // same period only
       else if (o) (k.cats || []).forEach(c => { const oc=(o.cats||[]).find(x=>x.n===c.n); if(oc) c.items.push(...oc.items.filter(i=>i.h)); });
       return k;
     }); };
@@ -191,6 +197,7 @@
       if (status) status.textContent = 'Loading your saved Pathwise notes and homework…';
       credentials = d.session ? { session: d.session } : { user, pass }; delete d.session;
       if (credentials.session) localStorage.setItem(SESSION_KEY, credentials.session); else localStorage.removeItem(SESSION_KEY);
+      if (!credentials.session) setTimeout(() => toast('Signed in, but this site can’t keep you signed in after a reload: SESSION_SECRET isn’t set on this Cloudflare Pages project (or it was added without a new deploy).', 12000), 800);
       localStorage.setItem('pathwise:lastSync', String(Date.now())); cloudReady = false; lastFingerprint = gradeFingerprint(d); p.value = '';
       let savedPersonal = null, personalLoaded = false;
       try { savedPersonal = await loadPersonalData(); personalLoaded = true; }
@@ -252,9 +259,12 @@
     const saved = localStorage.getItem(SESSION_KEY);
     if (!saved || typeof S === 'undefined' || !S.auth || S.demo) return;
     credentials = { session: saved }; syncUI();
+    // Drop the saved session only when the server says the token itself is bad or Genesis rejected the password;
+    // a slow or flaky Genesis login on reload must not sign you out.
+    const dead = e => e.status === 401 && /session is not available|sign in to genesis again|rejected the login/i.test(e.message);
     try { const data = await loadPersonalData(); if (data) applyPersonalData(data); cloudReady = true; save(); render(); }
-    catch (e) { if (e.status === 401) { dropSession(); syncUI(); toast('Your saved sign-in expired. Sign in to Genesis again to sync.'); return; } }
-    try { await syncFromGenesis(); } catch (e) { if (e.status === 401) { dropSession(); syncUI(); } }
+    catch (e) { if (dead(e)) { dropSession(); syncUI(); toast('Your saved sign-in expired. Sign in to Genesis again to sync.'); return; } console.warn('[Pathwise] Restore: personal data not loaded:', e.message); }
+    try { await syncFromGenesis(); } catch (e) { if (dead(e)) { dropSession(); syncUI(); } else console.warn('[Pathwise] Restore sync failed:', e.message); }
   })();
   syncUI();
 })();
