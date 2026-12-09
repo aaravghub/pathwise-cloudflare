@@ -730,8 +730,18 @@ case'apply':try{const j=JSON.parse($('#imp').value);if(!Array.isArray(j.courses)
 S.courses=j.courses.map(k=>({n:String(k.n||'Class'),l:['AP','Honors','CP'].includes(k.l)?k.l:'CP',p:Math.min(6,Math.max(1,+k.p||1)),d:['A','B','AB','Unknown'].includes(k.d)?k.d:'Unknown',r:String(k.r||''),t:String(k.t||''),start:String(k.start||''),end:String(k.end||''),periodLabel:String(k.periodLabel||''),g:+k.g||0,c:+k.c||1,target:Number.isFinite(+k.target)?+k.target:90,cats:Array.isArray(k.cats)&&k.cats.length?k.cats.map(c=>({n:String(c.n),w:+c.w||0,gw:+(c.gw??c.w)||0,items:(c.items||[]).map(i=>({n:String(i.n||'Item'),s:+i.s||0,m:+i.m||100,due:String(i.due||i.date||''),h:+i.h?1:0}))})):defCats()}));
 if(Array.isArray(j.schedule))S.schedule=j.schedule.filter(x=>x&&x.n).map(x=>({n:String(x.n),p:+x.p||1,periodLabel:String(x.periodLabel||''),d:['A','B','AB','Unknown'].includes(x.d)?x.d:'Unknown',r:String(x.r||''),t:String(x.t||''),start:String(x.start||''),end:String(x.end||''),date:String(x.date||'')}));if(j.name)S.name=String(j.name);if(+j.grade)S.grade=+j.grade;if(Array.isArray(j.done))S.done=j.done.map(String);if(Array.isArray(j.schoolCourses))S.schoolCourses=j.schoolCourses.filter(c=>c&&c.n).map(c=>({n:String(c.n),l:['AP','Honors','CP'].includes(c.l)?c.l:'CP',g:Math.min(12,Math.max(9,+c.g||11)),pre:String(c.pre||''),min:Math.min(100,Math.max(0,+c.min||85))}));if(j.school&&SCH[j.school])S.school=j.school;S.demo=0}catch(e){$('#msg').textContent='That JSON didn’t look right. Check the format above.';return}}
 save();render()}
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b)act(b)});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.act&&(t.tagName==='SELECT'||t.type==='checkbox'||t.type==='time'))act(t)});
+/* Undo/redo (Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y): snapshots of S taken around each action and each burst of typing.
+   Only real changes are kept; a focused text field keeps the browser's own undo. */
+const UNDO=[],REDO=[];let undoBase=null;
+const snap=()=>JSON.stringify(S);
+function remember(before){if(before!==snap()){UNDO.push(before);if(UNDO.length>60)UNDO.shift();REDO.length=0}}
+function note(msg){let t=document.getElementById('pw-toast');if(!t){t=document.createElement('div');t.id='pw-toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2500)}
+function stepHistory(from,to,word){if(undoBase){remember(undoBase);undoBase=null}if(!from.length){note(`Nothing to ${word}`);return}to.push(snap());S=JSON.parse(from.pop());save();render();note(word==='undo'?'Undone. Ctrl+Shift+Z to redo':'Redone')}
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;const t=e.target;if(t.matches&&t.matches('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable]'))return;e.preventDefault();(k==='y'||e.shiftKey)?stepHistory(REDO,UNDO,'redo'):stepHistory(UNDO,REDO,'undo')});
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.f&&!undoBase)undoBase=snap()},true);
+document.addEventListener('focusout',()=>{if(undoBase){remember(undoBase);undoBase=null}});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b){const before=snap();act(b);remember(before)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.act&&(t.tagName==='SELECT'||t.type==='checkbox'||t.type==='time')){const before=snap();act(t);remember(before)}});
 document.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;
 if(f){const k=S.courses[t.dataset.i],c=t.dataset.c,j=t.dataset.j,v=t.type==='checkbox'?(t.checked?1:0):t.value;
 if(f==='is'||f==='im'){const it0=k.cats[c].items[j];if(!it0.h&&it0.os===undefined){it0.os=+it0.s;it0.om=+it0.m}/* keep Genesis's score so an edit counts as a what-if */it0[f==='is'?'s':'m']=v===''?0:+v;const pc=t.closest('tr')?.querySelector('.pct');if(pc)pc.textContent=pctTxt(k.cats[c].items[j]);updG()}
