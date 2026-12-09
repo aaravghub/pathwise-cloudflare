@@ -70,7 +70,7 @@
     const n = new Notification('Pathwise: grades changed', { body:'Genesis has new or updated grade information. Open Pathwise to review it.' });
     n.onclick = () => { window.focus(); n.close(); };
   }
-  const PERSONAL_KEYS = ['notes','done','myClubs','schoolCourses','targets','goal','w','day','clock','tourDone','customColleges','collegeStatus','clubStatus','personalEvents','show','q','st','cw','wi','markingPeriod','currentMp'];
+  const PERSONAL_KEYS = ['notes','done','myClubs','schoolCourses','targets','goal','w','day','clock','tourDone','customColleges','collegeStatus','clubStatus','personalEvents','show','q','st','cw','wi','markingPeriod','currentMp','gpaScope'];
   let cloudReady = false, suppressCloudSave = false, cloudTimer = 0, cloudSaveBusy = false, cloudSaveAgain = false;
   const personalSnapshot = () => {
     const data = {};
@@ -197,6 +197,7 @@
       if (status) status.textContent = 'Loading your saved Pathwise notes and homework…';
       credentials = d.session ? { session: d.session } : { user, pass }; delete d.session;
       if (credentials.session) localStorage.setItem(SESSION_KEY, credentials.session); else localStorage.removeItem(SESSION_KEY);
+      if (!credentials.session) setTimeout(() => toast('Signed in, but this site can’t keep you signed in after a reload: SESSION_SECRET isn’t set on this Cloudflare Pages project (or it was added without a new deploy).', 12000), 800);
       localStorage.setItem('pathwise:lastSync', String(Date.now())); cloudReady = false; lastFingerprint = gradeFingerprint(d); p.value = '';
       let savedPersonal = null, personalLoaded = false;
       try { savedPersonal = await loadPersonalData(); personalLoaded = true; }
@@ -258,9 +259,12 @@
     const saved = localStorage.getItem(SESSION_KEY);
     if (!saved || typeof S === 'undefined' || !S.auth || S.demo) return;
     credentials = { session: saved }; syncUI();
+    // Drop the saved session only when the server says the token itself is bad or Genesis rejected the password;
+    // a slow or flaky Genesis login on reload must not sign you out.
+    const dead = e => e.status === 401 && /session is not available|sign in to genesis again|rejected the login/i.test(e.message);
     try { const data = await loadPersonalData(); if (data) applyPersonalData(data); cloudReady = true; save(); render(); }
-    catch (e) { if (e.status === 401) { dropSession(); syncUI(); toast('Your saved sign-in expired. Sign in to Genesis again to sync.'); return; } }
-    try { await syncFromGenesis(); } catch (e) { if (e.status === 401) { dropSession(); syncUI(); } }
+    catch (e) { if (dead(e)) { dropSession(); syncUI(); toast('Your saved sign-in expired. Sign in to Genesis again to sync.'); return; } console.warn('[Pathwise] Restore: personal data not loaded:', e.message); }
+    try { await syncFromGenesis(); } catch (e) { if (dead(e)) { dropSession(); syncUI(); } else console.warn('[Pathwise] Restore sync failed:', e.message); }
   })();
   syncUI();
 })();
