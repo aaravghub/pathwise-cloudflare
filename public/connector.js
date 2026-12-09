@@ -221,6 +221,7 @@
       if (status) status.textContent = 'Loading your saved Pathwise notes and homework…';
       credentials = d.session ? { session: d.session } : { user, pass }; delete d.session;
       if (credentials.session) localStorage.setItem(SESSION_KEY, credentials.session); else localStorage.removeItem(SESSION_KEY);
+      localStorage.setItem('pathwise:signed-in', '1'); // the landing page sends real users straight to /app
       if (!credentials.session) setTimeout(() => toast('Signed in, but the server could not create a saved sign-in, so a reload will ask you to sign in again.', 9000), 800);
       localStorage.setItem('pathwise:lastSync', String(Date.now())); cloudReady = false; lastFingerprint = gradeFingerprint(d); p.value = '';
       let savedPersonal = null, personalLoaded = false;

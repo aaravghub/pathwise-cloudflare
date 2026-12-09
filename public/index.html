@@ -1,9 +1,11 @@
 <!doctype html>
-<html lang="en" data-theme="light"><head><script>if(!/[?&]story\b/.test(location.search)&&(localStorage.getItem('pathwise:seen-app')||localStorage.getItem('pathwise:v2')))location.replace('/app'+location.hash)</script>
+<html lang="en" data-theme="light"><head><script>if(!/[?&]story\b/.test(location.search)&&(localStorage.getItem('pathwise:signed-in')||localStorage.getItem('pathwise:session')))location.replace('/app'+location.hash)</script>
 <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('pathwise:theme')||localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pathwise: grades and schedule for South Brunswick students, built by a student.</title>
-<meta name="description" content="Pathwise: grades and schedule for South Brunswick students, built by a student.">
+<meta name="description" content="Pathwise is a free grades and schedule app for South Brunswick High School students, built by a student. See your A/B day, every marking period, what-if grades, and plan classes, colleges and clubs.">
+<meta property="og:site_name" content="Pathwise">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Pathwise","alternateName":"Pathwise grades","url":"https://pathwiseweb.pages.dev/"}</script>
 <link rel="canonical" href="https://pathwiseweb.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pathwise, made by a student for students.">
@@ -28,7 +30,7 @@
 <script>setTimeout(function(){if(!window.__booted){var l=document.querySelector('[data-loader]');if(l)l.remove();document.body.classList.remove('loading');[].forEach.call(document.querySelectorAll('[inert]'),function(e){e.inert=false})}},3000)</script>
 <div class="loader" data-loader aria-hidden="true"><div class="loader-in"><p class="loader-mark"><svg viewBox="0 0 34 34" width="44" height="44" fill="none" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#3DD6A0"/><path d="M8 24c5 0 4-9 9-9s3 6 9 6" stroke="#06291C" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="11" r="3" fill="#06291C"/></svg><span>Pathwise</span></p><div class="loader-line"><i data-loader-bar></i></div></div></div>
 <div class="progress" data-progress aria-hidden="true"><i></i></div>
-<nav class="nav" data-nav aria-label="Main"><a class="wm" href="#top">Pathwise</a><button class="toggle" type="button" data-theme-toggle>Dark mode</button><a class="nav-cta" href="/app?demo=1">Try the demo</a></nav>
+<nav class="nav" data-nav aria-label="Main"><a class="wm" href="#top">Pathwise</a><button class="toggle" type="button" data-theme-toggle>Dark mode</button><a class="nav-cta" href="/app?demo=1">Try the demo</a><a class="nav-in" href="/app">Sign in</a></nav>
 <script>document.querySelector('[data-theme-toggle]').textContent=document.documentElement.dataset.theme==='dark'?'Light mode':'Dark mode'</script>
 <div class="guides" aria-hidden="true"></div>
 <main>

@@ -15,9 +15,15 @@ async function visit(path, seed) {
 let r = await visit('/');
 ok('fresh / stays on /', r.url.pathname === '/', r.url.href); await r.ctx.close();
 r = await visit('/', 'pathwise:seen-app');
-ok('seen-app: / -> /app', r.url.pathname === '/app', r.url.href); await r.ctx.close();
-r = await visit('/?story', 'pathwise:seen-app');
-ok('seen-app: /?story stays on /', r.url.pathname === '/' && r.url.search === '?story', r.url.href); await r.ctx.close();
+ok('demo-only visitor (seen-app) stays on /', r.url.pathname === '/', r.url.href); await r.ctx.close();
+r = await visit('/', 'pathwise:v2');
+ok('demo-only visitor (saved state) stays on /', r.url.pathname === '/', r.url.href); await r.ctx.close();
+r = await visit('/', 'pathwise:signed-in');
+ok('signed in before: / -> /app', r.url.pathname === '/app', r.url.href); await r.ctx.close();
+r = await visit('/', 'pathwise:session');
+ok('existing session: / -> /app', r.url.pathname === '/app', r.url.href); await r.ctx.close();
+r = await visit('/?story', 'pathwise:signed-in');
+ok('signed in: /?story stays on /', r.url.pathname === '/' && r.url.search === '?story', r.url.href); await r.ctx.close();
 r = await visit('/app?demo=1');
 const demo = await r.page.evaluate(() => S.demo).catch(() => undefined);
 ok('/app?demo=1 -> demo state, URL /app', !!demo && r.url.pathname === '/app' && r.url.search === '', `demo=${demo} ${r.url.href}`);
