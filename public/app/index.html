@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="author" href="https://aaravgupta.me"><meta name="author" content="Aarav Gupta">
+<title>Pathwise: your schedule, grades and next steps</title>
+<meta name="description" content="Pathwise by Aarav Gupta: see today's A or B day schedule, every marking period's grades side by side, GPA and what-if scores for South Brunswick Genesis.">
+<link rel="canonical" href="https://pathwiseweb.pages.dev/app">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Pathwise"><meta property="og:url" content="https://pathwiseweb.pages.dev/app">
+<meta property="og:title" content="Pathwise: your schedule, grades and next steps"><meta property="og:description" content="A student-built grades and schedule app for South Brunswick Genesis, made by Aarav Gupta.">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Pathwise","url":"https://pathwiseweb.pages.dev/app","applicationCategory":"EducationalApplication","operatingSystem":"Web","description":"Schedule, grades for every marking period, GPA and what-if scores for South Brunswick Genesis.","author":{"@type":"Person","name":"Aarav Gupta","url":"https://aaravgupta.me"},"creator":{"@type":"Person","name":"Aarav Gupta","url":"https://aaravgupta.me"}}</script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2218%22 fill=%22%230F6B4F%22/%3E%3Cpath d=%22M12 45c10 0 9-18 19-18s7 12 21 12%22 fill=%22none%22 stroke=%22white%22 stroke-width=%226%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2250%22 cy=%2220%22 r=%226%22 fill=%22white%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap">
+<style>
+/* Pathwise: frosted glass. Every tint is mixed from --acc, so a chosen accent recolours the whole app.
+   Only warn (orange) and bad (red) stay fixed because they carry meaning. */
+:root{
+--font:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+--acc:#58D6A4;--accink:color-mix(in srgb,var(--acc) 25%,#0B0F0E);--acc-hi:var(--acc);
+--bg:color-mix(in srgb,var(--acc) 11%,#F2F4F3);--ink:color-mix(in srgb,var(--acc) 14%,#0C1110);--mute:color-mix(in srgb,var(--acc) 22%,#4A524E);--line:color-mix(in srgb,var(--ink) 11%,transparent);
+--acc-strong:color-mix(in srgb,var(--acc) 55%,#000);
+--soft:color-mix(in srgb,var(--acc) 18%,transparent);--wbg:#FCEBD3;--warn:#8A4B08;--good:var(--acc-strong);--bad:#B42318;
+--glass:rgba(255,255,255,.56);--glass-hi:rgba(255,255,255,.82);--glass-edge:rgba(255,255,255,.85);
+--glass-lift:0 1px 0 rgba(255,255,255,.9) inset,0 10px 30px -12px color-mix(in srgb,var(--acc) 30%,rgba(0,0,0,.22));
+--blur:blur(18px) saturate(170%);
+--card:var(--glass-hi);--r:18px;--ease:cubic-bezier(.2,.8,.2,1);
+--wash-a:color-mix(in srgb,var(--acc) 42%,transparent);--wash-b:color-mix(in srgb,var(--acc) 24%,transparent);--wash-c:color-mix(in srgb,var(--acc) 20%,transparent);
+--hero-bg:color-mix(in srgb,var(--acc) 34%,#0A0F0D);--hero-ink:color-mix(in srgb,var(--acc) 6%,#F4F7F6);
+color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--acc:#3DD6A0;
+--bg:color-mix(in srgb,var(--acc) 7%,#080B0A);--ink:color-mix(in srgb,var(--acc) 8%,#EEF2F0);--mute:color-mix(in srgb,var(--acc) 18%,#9AA39F);--line:rgba(255,255,255,.08);
+--acc-strong:color-mix(in srgb,var(--acc) 72%,#fff);--soft:color-mix(in srgb,var(--acc) 14%,transparent);--wbg:#3A2A12;--warn:#F5B14C;--bad:#FF8A7A;
+--glass:color-mix(in srgb,var(--acc) 8%,rgba(20,24,22,.55));--glass-hi:color-mix(in srgb,var(--acc) 10%,rgba(24,28,26,.84));--glass-edge:rgba(255,255,255,.09);
+--glass-lift:0 1px 0 rgba(255,255,255,.07) inset,0 12px 32px -14px rgba(0,0,0,.6);
+--wash-a:color-mix(in srgb,var(--acc) 20%,transparent);--wash-b:color-mix(in srgb,var(--acc) 12%,transparent);--wash-c:color-mix(in srgb,var(--acc) 10%,transparent);
+--hero-bg:color-mix(in srgb,var(--acc) 30%,#0F1513);
+color-scheme:dark}}
+:root[data-theme="dark"]{
+--acc:#3DD6A0;
+--bg:color-mix(in srgb,var(--acc) 7%,#080B0A);--ink:color-mix(in srgb,var(--acc) 8%,#EEF2F0);--mute:color-mix(in srgb,var(--acc) 18%,#9AA39F);--line:rgba(255,255,255,.08);
+--acc-strong:color-mix(in srgb,var(--acc) 72%,#fff);--soft:color-mix(in srgb,var(--acc) 14%,transparent);--wbg:#3A2A12;--warn:#F5B14C;--bad:#FF8A7A;
+--glass:color-mix(in srgb,var(--acc) 8%,rgba(20,24,22,.55));--glass-hi:color-mix(in srgb,var(--acc) 10%,rgba(24,28,26,.84));--glass-edge:rgba(255,255,255,.09);
+--glass-lift:0 1px 0 rgba(255,255,255,.07) inset,0 12px 32px -14px rgba(0,0,0,.6);
+--wash-a:color-mix(in srgb,var(--acc) 20%,transparent);--wash-b:color-mix(in srgb,var(--acc) 12%,transparent);--wash-c:color-mix(in srgb,var(--acc) 10%,transparent);
+--hero-bg:color-mix(in srgb,var(--acc) 30%,#0F1513);
+color-scheme:dark}
+
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-padding-top:90px}
+body{margin:0;min-height:100vh;padding-top:env(safe-area-inset-top,0px);color:var(--ink);font:400 16px/1.55 var(--font);-webkit-font-smoothing:antialiased;isolation:isolate}
+/* Static colour wash behind the glass: painted once, never animated or filtered (the old blurred, animated blobs repainted every frame). */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+radial-gradient(60vmax 50vmax at 8% -10%,var(--wash-a),transparent 62%),
+radial-gradient(50vmax 45vmax at 105% 25%,var(--wash-b),transparent 60%),
+radial-gradient(55vmax 40vmax at 40% 115%,var(--wash-c),transparent 60%)}
+::selection{background:var(--acc);color:var(--accink)}
+:focus-visible{outline:2px solid var(--acc-strong);outline-offset:2px}
+
+/* Glass surfaces. backdrop-filter only on large chrome and cards, never on chips, buttons, inputs or table cells. */
+.top,#nav,.topnav,.card,.tour-box,#pw-toast,.pw-load-panel{background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--glass-lift);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.top,#nav,.topnav,.card,.tour-box,#pw-toast,.pw-load-panel{background:var(--glass-hi)}}
+.grid .card{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--glass-hi)}
+.card .card{background:var(--soft);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent}
+
+/* Top bar: logo, tools, and the sync button that never leaves the bar. */
+.w{max-width:1100px;margin:0 auto;padding:0 24px}
+.top{position:sticky;top:0;z-index:35;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px;max-width:none;margin:0 0 22px;padding:10px max(20px,env(safe-area-inset-right)) 10px max(24px,env(safe-area-inset-left));border-radius:0;border-width:0 0 1px;min-height:64px}
+.logo{display:flex;gap:10px;align-items:center;font-weight:700;font-size:21px;letter-spacing:-.02em}
+.toptools{display:flex;gap:4px;align-items:center;justify-content:flex-start;flex-wrap:nowrap;min-width:0;overflow-x:auto;scrollbar-width:none}
+.toptools .btn{background:transparent;border-color:transparent;font-weight:500;color:var(--ink);opacity:.78;min-height:42px;padding:8px 14px}.toptools .btn:hover{opacity:1}
+.toptools .btn:hover{background:var(--soft);color:var(--ink)}
+.toptools button[aria-pressed=true]{color:var(--ink);background:var(--soft)}
+.toptools>:first-child{margin-left:auto}#who{font-weight:600;font-size:14px;margin:0 6px;white-space:nowrap}.toptools .chip{margin:0;white-space:nowrap}
+.sync-wrap{display:flex;align-items:center;gap:10px}
+.sync-when{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn.sync{display:inline-flex;align-items:center;gap:8px;background:var(--acc);border-color:transparent;color:var(--accink);font-weight:600;padding:8px 16px 8px 13px}
+.btn.sync[hidden]{display:none}
+.btn.sync svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn.sync.busy svg{animation:pw-spin .9s linear infinite}
+.btn.sync.idle{background:transparent;border-color:var(--acc-strong);color:var(--acc-strong)}
+@keyframes pw-spin{to{transform:rotate(360deg)}}
+
+/* Controls */
+.btn,nav button{font:600 14px/1.2 var(--font);color:var(--ink);background:var(--glass-hi);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:42px;cursor:pointer;white-space:nowrap;transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .12s ease}
+.btn:hover:not(:disabled){border-color:color-mix(in srgb,var(--acc-strong) 40%,transparent)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.6;cursor:progress}
+.btn.on,.btn.p{background:var(--acc);border-color:transparent;color:var(--accink)}
+.btn.p:hover:not(:disabled){background:color-mix(in srgb,var(--acc) 88%,var(--ink))}
+input,select,textarea{font:400 15px/1.3 var(--font);color:var(--ink);background:var(--glass-hi);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;transition:border-color .18s ease,box-shadow .18s ease}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc-strong);box-shadow:0 0 0 3px var(--soft)}
+input[type=number]{width:92px;font-variant-numeric:tabular-nums}
+input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:var(--acc-strong)}
+textarea{width:100%;min-height:150px;resize:vertical}
+label.t{display:flex;gap:10px;align-items:center;min-height:44px}
+.lk{background:none;border:0;color:var(--ink);font:600 16px var(--font);text-align:left;cursor:pointer;padding:8px 0;min-height:44px;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--acc-strong) 45%,transparent);text-underline-offset:4px;text-decoration-thickness:2px}
+.lk:hover{text-decoration-color:var(--acc-strong)}
+
+/* Content */
+.card{border-radius:var(--r);padding:18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.g4{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin:16px 0 22px}
+.lbl{font-size:13px;font-weight:600;color:var(--mute)}
+.big{font-size:30px;font-weight:700;letter-spacing:-.025em;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+.mu{color:var(--mute);font-size:15px}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--soft);color:var(--good);margin:0 6px 6px 0}
+.chip.w{background:var(--wbg);color:var(--warn)}
+.up{color:var(--good);font-weight:600}.dn{color:var(--bad);font-weight:600}
+.dn2{text-decoration:line-through;opacity:.6}
+h2{font-size:28px;font-weight:700;letter-spacing:-.025em;line-height:1.15;margin:20px 0 6px}
+h3{margin:24px 0 10px;font-size:17px;font-weight:650;letter-spacing:-.01em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{margin-top:14px}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:8px 10px}
+td{padding:11px 10px;border-top:1px solid var(--line)}
+tr.hi td{background:var(--soft)}
+tbody tr:hover td,tr:hover td{background:color-mix(in srgb,var(--soft) 55%,transparent)}
+td input[type=number]{width:80px}
+td.pct{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:64px}
+details.recent>summary{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;list-style:none;padding-right:48px}details.recent>summary::-webkit-details-marker{display:none}details.recent>summary::after{content:"";position:absolute;right:22px;top:calc(50% - 7px);width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s ease}details.recent[open]>summary::after{transform:rotate(225deg)}.recent-t{font-size:17px}.recent-l{font-weight:500;color:var(--mute);font-size:14.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+details.card{padding:0}details.card>summary{cursor:pointer;font-weight:600;padding:16px 18px}details.card>.detailbody{padding:0 18px 18px}
+
+/* The "right now" panel: solid mint, the one loud surface in the app. */
+.hero{background:var(--acc);color:var(--accink);border-radius:24px;padding:26px 28px;border:0}
+.hero .lbl,.hero .mu{color:inherit;opacity:.78}
+.clk{font-size:clamp(44px,6vw,64px);font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.05;margin:6px 0}
+.clk .cc{font-variant-numeric:normal;margin:0 .02em}
+@media (max-width:1120px) and (min-width:701px){#who{display:none}}
+.bar{height:7px;width:min(100%,220px);border-radius:6px;background:color-mix(in srgb,var(--accink) 16%,transparent);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accink);border-radius:inherit}
+
+/* Primary tabs: a glass segmented control. */
+.topnav{display:flex;gap:4px;padding:4px;margin:0 0 22px;border-radius:999px;width:max-content;max-width:100%}
+.topnav[hidden],nav[hidden]{display:none!important}
+.topnav button{border:0;background:transparent;color:var(--mute);font:600 15px var(--font);min-height:42px;padding:8px 22px;border-radius:999px;cursor:pointer;transition:background-color .18s ease,color .18s ease}
+.topnav button:hover{color:var(--ink)}
+.topnav button.on{background:var(--acc);color:var(--accink)}
+
+/* Side rail: icons at rest, labels on hover or focus. It overlays the page instead of pushing it. */
+#nav{position:fixed;z-index:30;left:14px;top:50%;transform:translateY(-50%);max-height:calc(100vh - 140px);width:62px;display:flex;flex-direction:column;gap:4px;padding:10px 8px;border-radius:20px;overflow:hidden auto;white-space:nowrap;transition:width .26s var(--ease)}
+#nav:hover,#nav:focus-within{width:232px;background:var(--glass-hi)}
+#nav button{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 0 0 10px;border:0;border-radius:12px;background:transparent;color:var(--mute);font-weight:500;text-align:left}
+#nav button:hover{background:var(--soft);color:var(--ink)}
+#nav button.on{background:var(--soft);color:var(--ink)}
+#nav button.on::before{content:"";position:absolute;left:-8px;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--acc-strong)}
+.nav-icon{display:inline-flex;flex:0 0 24px;width:24px;height:24px}
+.nav-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav-label{opacity:0;transition:opacity .16s ease}
+#nav:hover .nav-label,#nav:focus-within .nav-label{opacity:1}
+.nav-caption{font-size:12px;font-weight:600;color:var(--mute);padding:4px 10px 6px;opacity:0;transition:opacity .16s ease}
+#nav:hover .nav-caption,#nav:focus-within .nav-caption{opacity:1}
+.content-wrap{margin-left:90px}
+.content-wrap.signed-out{margin-left:0}
+body:has(.content-wrap.signed-out) #nav{display:none!important}
+
+footer a{color:inherit}
+footer p{margin:0 0 8px}footer .credit{font-size:15px;color:var(--ink)}footer .credit a{font-weight:600;text-decoration-color:var(--acc-text);text-underline-offset:3px}
+footer{padding:40px 24px 48px;text-align:center;color:var(--mute);font-size:13.5px;max-width:720px;margin:0 auto}
+
+/* Accent settings */
+.accent-picker-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.accent-picker-row input[type=color]{width:56px;height:46px;padding:4px;cursor:pointer}
+.accent-picker-row input[type=text]{width:124px;font-variant-numeric:tabular-nums;font-weight:600;text-transform:uppercase}
+.accent-swatches{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.accent-swatch{width:30px;height:30px;border-radius:50%;background:var(--swatch);border:3px solid var(--glass-hi);outline:1px solid var(--line);cursor:pointer;transition:transform .15s ease}
+.accent-swatch:hover{transform:scale(1.12)}
+.accent-swatch[aria-pressed=true]{outline:2px solid var(--acc-strong)}
+
+/* Tour and toast */
+.tour-shade{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.tour-box{width:min(520px,100%);background:var(--glass-hi);color:var(--ink);border-radius:24px;padding:24px}
+.tour-box h2{margin-top:8px}.tour-box .mu{margin:10px 0 18px}
+.tour-progress{height:5px;background:var(--line);border-radius:8px;overflow:hidden;margin:14px 0}
+.tour-progress i{display:block;height:100%;background:var(--acc);transition:width .2s}
+#pw-toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:60;max-width:520px;margin:0 auto;padding:13px 18px;border-radius:16px;background:var(--glass-hi);color:var(--ink);font-weight:500;font-size:14px;white-space:pre-line;border-left:4px solid var(--acc)}
+
+/* Sign-in: the climbing scene beside the form. */
+.pw-auth-stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:stretch;min-height:calc(100dvh - 190px);padding:4px 0 20px}
+.pw-ladder{position:relative;min-height:440px;border-radius:28px;overflow:hidden;background:color-mix(in srgb,var(--glass) 70%,transparent);border:1px solid var(--glass-edge)}
+.pw-ladder canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pw-ladder-fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--acc-strong);transition:opacity .4s ease}
+.pw-ladder-fallback svg{width:96px;height:96px}
+.pw-ladder.has-scene .pw-ladder-fallback{opacity:0}
+.pw-ladder-copy{position:absolute;left:24px;bottom:22px;right:24px;z-index:1;max-width:30ch}
+.pw-ladder-copy h1{font-size:clamp(28px,3.4vw,42px);line-height:1.05;letter-spacing:-.035em;margin:0 0 8px;font-weight:700}
+.pw-ladder-copy p{margin:0;color:var(--mute)}
+.pw-auth-card{align-self:center}
+.pw-auth-card .card{padding:28px}
+.pw-auth-card h2{margin-top:0}
+.pw-auth-card input,.pw-auth-card select{width:100%}
+
+/* Sign-in loading overlay: the same scene, full screen. */
+@keyframes pw-fade{from{opacity:0}}
+@keyframes pw-blink{50%{opacity:.35}}
+
+@media (max-width:900px){.pw-auth-stage{grid-template-columns:1fr;min-height:0}.pw-ladder{min-height:300px}}
+@media (max-width:700px){
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body:has(.content-wrap.signed-out){padding-bottom:0}
+.w{padding:0 14px}
+.top{margin:0 0 14px;padding:8px 10px 8px 14px;grid-template-columns:1fr auto;gap:6px 10px}
+.logo{font-size:19px}
+.sync-wrap{grid-column:2;grid-row:1}
+.sync-when{display:none}
+.toptools{grid-column:1/-1;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -4px}
+.toptools .btn{font-size:13px;min-height:36px;padding:6px 10px}
+#nav{left:8px;right:8px;top:auto;transform:none;max-height:none;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:auto;height:auto;flex-direction:row;padding:6px;border-radius:20px;overflow:auto hidden}
+#nav:hover,#nav:focus-within{width:auto}
+#nav .nav-caption{display:none}
+#nav button{flex:1 0 auto;width:auto;min-width:62px;min-height:52px;flex-direction:column;justify-content:center;gap:3px;padding:6px 8px;font-size:11px}
+#nav button.on::before{display:none}
+#nav .nav-label{opacity:1;font-size:10.5px}
+.content-wrap{margin-left:0}
+.topnav{width:100%}
+.topnav button{flex:1;padding:8px 10px;font-size:14px}
+.grid{grid-template-columns:minmax(0,1fr)}
+.card{padding:15px;min-width:0}
+.row input,.row select{max-width:100%;min-width:0;flex:1 1 140px}
+table,.sc table{min-width:560px}
+input[type=number]{width:76px}
+.hero{padding:22px 20px;border-radius:22px}
+h2{font-size:24px}
+.pw-ladder{min-height:240px;border-radius:22px}
+.pw-ladder-copy{left:18px;bottom:16px}
+.pw-auth-card .card{padding:20px 18px}
+}
+
+/* Bolder pass: a pine field for "right now", the day as a ladder, bigger type, the logo path behind everything. */
+:root{--hero-mute:color-mix(in srgb,var(--hero-ink) 66%,transparent);--hero-line:color-mix(in srgb,var(--hero-ink) 16%,transparent)}
+.bg-path{position:fixed;z-index:-1;right:-8vmax;bottom:-12vmax;width:78vmax;height:78vmax;pointer-events:none;color:var(--acc);opacity:.22}
+.bg-path path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.bg-path circle{fill:currentColor}
+h2{font-size:clamp(30px,3.6vw,44px);letter-spacing:-.035em;line-height:1.05;margin:24px 0 10px}
+.big{font-size:clamp(30px,3vw,40px);letter-spacing:-.035em}
+.g4 .card{padding:20px 22px}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 40px;align-items:center;background:var(--hero-bg);color:var(--hero-ink);border-radius:28px;padding:32px 36px}
+.hero .lbl,.hero .mu{color:var(--hero-mute);opacity:1}
+.hero .lbl{font-size:14px}
+.hero .clk{font-size:clamp(52px,7.4vw,92px);letter-spacing:-.045em;margin:4px 0 10px;color:var(--hero-ink)}
+.hero-a{font-size:clamp(22px,2.2vw,28px);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-bottom:4px}
+.hero .bar{width:min(100%,280px);height:8px;background:var(--hero-line);margin-top:16px}
+.hero .bar i{background:var(--acc-hi)}
+.hero-day{justify-self:end;display:grid;grid-template-columns:auto auto;align-items:end;column-gap:10px;text-align:left}
+.hd-w{grid-column:1/-1;font-size:15px;font-weight:600;color:var(--hero-mute)}
+.hd-l{font-size:clamp(110px,14vw,180px);font-weight:700;line-height:.82;letter-spacing:-.06em;color:var(--acc-hi)}
+.hd-s{font-size:clamp(28px,3vw,40px);font-weight:700;letter-spacing:-.03em;padding-bottom:6px}
+.hero-day small{grid-column:1/-1;margin-top:14px;font-size:13.5px;color:var(--hero-mute);max-width:26ch}
+.hero .hd-back{color:var(--hero-ink);font-size:13.5px;min-height:0;padding:0}
+@media (max-width:820px){.hero{grid-template-columns:1fr auto;padding:24px 22px;gap:16px}.hd-l{font-size:96px}.hd-s{font-size:26px}.hero-day small{display:none}}
+@media (max-width:480px){.hero{grid-template-columns:1fr}.hero-day{grid-row:1;justify-self:start;grid-template-columns:auto auto auto;align-items:baseline}.hd-w{grid-column:auto;font-size:15px}.hd-l{font-size:44px;line-height:1;letter-spacing:-.04em}.hd-s{font-size:20px;padding:0}.hero-day small{display:block;grid-column:1/-1;margin-top:2px}}
+
+/* Restyle: flat surfaces on a lightly tinted ground, one hairline, the accent only on data
+   (today's day letter, the class bar, the selected marking period). Every tint still comes from --acc. */
+:root{--font:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--serif:'Instrument Serif',Georgia,serif;
+--bg:color-mix(in srgb,var(--acc) 7%,#F6F7F6);--surface:#fff;--panel:color-mix(in srgb,var(--acc) 12%,#F3F5F4);
+--ink:color-mix(in srgb,var(--acc) 8%,#0E1210);--mute:color-mix(in srgb,var(--acc) 10%,#565E5A);--line:color-mix(in srgb,var(--acc) 14%,#E2E5E3);--rule:color-mix(in srgb,var(--acc) 8%,#EDEFEE);
+--primary:color-mix(in srgb,var(--acc) 12%,#121614);--on-primary:#fff;--acc-text:color-mix(in srgb,var(--acc) 48%,#06291C);--r:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:color-mix(in srgb,var(--acc) 4%,#0A0C0B);--surface:color-mix(in srgb,var(--acc) 3%,#121514);--panel:color-mix(in srgb,var(--acc) 10%,#161A18);--ink:#EDF1EF;--mute:#A4ACA8;--line:color-mix(in srgb,var(--acc) 8%,#252A28);--rule:#1C201E;--primary:#EDF1EF;--on-primary:#0A0C0B;--acc-text:color-mix(in srgb,var(--acc) 85%,#fff)}}
+:root[data-theme="dark"]{--bg:color-mix(in srgb,var(--acc) 4%,#0A0C0B);--surface:color-mix(in srgb,var(--acc) 3%,#121514);--panel:color-mix(in srgb,var(--acc) 10%,#161A18);--ink:#EDF1EF;--mute:#A4ACA8;--line:color-mix(in srgb,var(--acc) 8%,#252A28);--rule:#1C201E;--primary:#EDF1EF;--on-primary:#0A0C0B;--acc-text:color-mix(in srgb,var(--acc) 85%,#fff)}
+body{font-size:15px}
+body::before,#pw-login-loading::before,.bg-path{display:none}
+.top,#nav,.topnav,.card,.tour-box,#pw-toast,.pw-load-panel{background:var(--surface);border:1px solid var(--line);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.grid .card{background:var(--surface)}
+.card .card{background:var(--panel);border-color:transparent}
+.top{background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);border-width:0 0 1px;min-height:58px;padding-top:8px;padding-bottom:8px}
+.logo{font-size:19px;font-weight:600;letter-spacing:-.01em}
+.toptools .btn{opacity:1;color:var(--mute);font-weight:500}.toptools .btn:hover,.toptools button[aria-pressed=true]{background:var(--panel);color:var(--ink)}
+.btn,nav button{font-weight:500;background:var(--surface);border-color:var(--line);min-height:38px;padding:8px 15px}
+.btn:hover:not(:disabled){border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.btn.on,.btn.p,.btn.sync{background:var(--primary);color:var(--on-primary);border-color:transparent}
+.btn.p:hover:not(:disabled){background:color-mix(in srgb,var(--primary) 85%,var(--acc))}
+.btn.sync.idle{background:transparent;border-color:var(--ink);color:var(--ink)}
+input,select,textarea{background:var(--surface);border-color:color-mix(in srgb,var(--line) 70%,var(--mute));border-radius:10px;min-height:40px;font-size:15px}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--panel)}
+.lk{font-weight:600;font-size:15px;text-decoration-color:var(--line);text-decoration-thickness:1px}.lk:hover{text-decoration-color:var(--ink)}
+.topnav{background:var(--panel);border-color:transparent;padding:4px;margin-bottom:8px}
+.topnav button{font-weight:500;font-size:14px;min-height:36px;padding:6px 18px;color:var(--mute)}
+.topnav button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+#nav:hover,#nav:focus-within{background:var(--surface);box-shadow:0 12px 32px -12px rgba(0,0,0,.18)}
+#nav button:hover,#nav button.on{background:var(--panel);color:var(--ink)}#nav button.on::before{display:none}
+h1.greet{font:400 clamp(34px,4.2vw,46px)/1.05 var(--serif);letter-spacing:-.01em;margin:26px 0 4px}
+.greet-sub{margin:0 0 22px;color:var(--mute);font-size:15px}
+h2{font-size:26px;font-weight:600;letter-spacing:-.015em;line-height:1.15;margin:26px 0 14px}
+h3{font-size:16px;font-weight:600;letter-spacing:0}
+.lbl{font-size:13px;font-weight:500;color:var(--mute)}
+.big{font-size:28px;font-weight:500;letter-spacing:-.015em}
+.mu{font-size:14px}
+.chip{background:var(--panel);color:var(--ink);font-weight:500;font-size:12px}
+.up{color:var(--acc-text)}
+th{font-size:12.5px;font-weight:500;color:var(--mute)}
+td{border-top-color:var(--rule)}
+tbody tr:hover td,tr:hover td{background:color-mix(in srgb,var(--panel) 55%,transparent)}
+/* GPA: one container split by hairlines, not four floating tiles. */
+.g4{gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g4 .card{border:0;border-radius:0;padding:18px 20px}
+/* Right now: a tonal panel; the accent is today's day letter and the class bar. */
+.hero{background:var(--panel);color:var(--ink);border:0;border-radius:var(--r);padding:28px 32px}
+.hero .lbl,.hero .mu,.hd-w,.hero-day small{color:var(--mute)}
+.hero .clk{color:var(--ink);font-weight:500;font-size:clamp(46px,6vw,76px);letter-spacing:-.03em}
+.hero-a{font-weight:600;font-size:clamp(20px,2vw,24px)}
+.hero .bar{background:var(--line)}.hero .bar i{background:var(--acc-text)}
+.hd-l{color:var(--acc-text);font-weight:500;font-size:clamp(96px,11vw,140px)}
+.hd-s{font-weight:500}
+.hero .hd-back{color:var(--ink)}
+/* Marking periods side by side; the selected period is the tinted column. */
+.mpt{margin-top:18px;padding:6px 18px 10px}
+.mpt th.mpc,.mpt td.mpc{text-align:right;width:84px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mpt td.mpc b{font-weight:500;font-size:16px}
+.mpt .lt{display:inline-block;min-width:2.4ch;margin-left:5px;text-align:left;font-size:12px;color:var(--mute)}
+.mpt .mpc.on{background:color-mix(in srgb,var(--acc) 13%,transparent)}
+.mpt td.mpc.on b{color:var(--acc-text);font-weight:600}
+.mpt td.yr b{font-weight:600}
+.mpt td.na{color:var(--mute)}
+.mph{border:0;background:none;font:500 12.5px var(--font);color:var(--mute);padding:4px 6px;border-radius:6px;cursor:pointer;min-height:32px}
+.mph:hover{color:var(--ink);background:var(--panel)}
+.mph[aria-pressed=true]{color:var(--ink);font-weight:600}
+.mph i{font-style:normal;color:var(--acc-text)}
+.gpa-scope{gap:4px;margin:18px 0 8px}.gpa-note{margin:0 0 4px}.gpa-scope .mph{border:1px solid var(--line);padding:4px 12px;border-radius:999px;background:var(--surface)}.gpa-scope .mph[aria-pressed=true]{background:var(--primary);color:var(--on-primary);border-color:transparent}
+.pw-ladder{background:var(--panel);border-color:transparent}
+.pw-ladder-copy h1{font:400 clamp(30px,3.6vw,44px)/1.05 var(--serif);letter-spacing:-.01em}
+@media (max-width:700px){.g4{grid-template-columns:1fr 1fr}.g4 .card{padding:14px 16px}h1.greet{font-size:32px;margin-top:14px}.hero{padding:22px 20px}.mpt{padding:4px 12px 8px}#nav{background:var(--surface)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="logo"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="none"><rect width="34" height="34" rx="10" fill="var(--acc)"/><path d="M8 24c5 0 4-9 9-9s3 6 9 6" stroke="var(--accink)" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="11" r="3" fill="var(--accink)"/></svg>Pathwise</div>
+<div class="toptools"><span id="demo" class="chip w">Demo data</span><b id="who"></b><button class="btn" id="theme-toggle" type="button" aria-label="Switch color theme">Dark mode</button><button class="btn" id="tour-toggle" type="button">Take a tour</button><button class="btn" id="alerts-toggle" type="button">Enable grade alerts</button><button class="btn" id="so" data-act="logout" hidden>Sign out</button></div>
+<div class="sync-wrap"><span class="sync-when" id="pw-sync-when"></span><button class="btn sync" id="pw-sync" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.4-4.6L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.4 4.6L20 16"/><path d="M20 20v-4h-4"/></svg><span class="sync-t">Sync now</span></button></div>
+</header>
+<svg class="bg-path" aria-hidden="true" viewBox="0 0 34 34" preserveAspectRatio="xMidYMid slice"><path d="M2 30c7 0 6-14 13-14s4 8 13 8"/><circle cx="28" cy="9" r="3.2"/></svg>
+<nav id="nav" aria-label="More sections"></nav>
+<div class="content-wrap"><div class="w"><div id="topnav" class="topnav" aria-label="Main sections"></div></div><main class="w" id="main"></main></div>
+<footer><p class="credit">Made by <a href="https://aaravgupta.me" rel="author">Aarav Gupta</a> · <a href="/?story">About Pathwise</a></p><p>Pathwise is a student project and isn’t affiliated with Genesis or any school. Your personal notes, homework and plans sync to your account when signed in. College ranges, clubs and opportunities are sample data to edit, so always verify with the source.</p></footer>
+<script>
+const KEY='pathwise:v2',$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const GOALS={eng:'Engineering',cs:'Computer Science',sci:'Science & Research',med:'Medicine & Health',psych:'Psychology',bus:'Business',law:'Law & Policy',edu:'Education',arts:'Arts & Design'};
+const TABS=[['sched','Schedule'],['grades','Grades'],['notes','Notes'],['plan','Course planner'],['col','Colleges'],['clubs','Clubs'],['myplan','My plans'],['opps','Opportunities']];
+const PRIMARY=[['sched','Schedule'],['grades','Grades'],['notes','Notes']], MORE_TABS=[...TABS.filter(t=>!['sched','grades','notes'].includes(t[0])),['set','Settings']];
+const NAV_ICONS={
+ plan:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="m12 6 1.2 2.6L16 10l-2.8 1.2L12 14l-1.2-2.8L8 10l2.8-1.4L12 6Z"/></svg>',
+ col:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg>',
+ clubs:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a6 6 0 0 1 12 0v1Z"/><path d="M16 14a5 5 0 0 1 5 5v1h-4"/></svg>',
+ myplan:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3V2m8 1V2M8 9h8M8 13h3"/><path d="m13 16 2 2 4-4"/></svg>',
+ opps:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></svg>',
+ set:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4L7.3 15a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1-.1 2Z" transform="translate(-1 -1)"/></svg>'
+};
+const PER=[['7:40','8:25'],['8:30','9:15'],['9:20','10:05'],['10:10','10:55'],['11:00','11:45'],['11:50','12:35']];
+const SCALE=[[93,4.00,'A'],[90,3.67,'A-'],[87,3.33,'B+'],[83,3.00,'B'],[80,2.67,'B-'],[77,2.33,'C+'],[73,2.00,'C'],[70,1.67,'C-'],[65,1.00,'D'],[-1e9,0.00,'F']];
+const roundedGrade=g=>Math.round(Number(g)||0);
+const pts=g=>{const n=roundedGrade(g),r=SCALE.find(x=>n>=x[0])||SCALE[SCALE.length-1];return[r[1],r[2]]};
+const CAT=[
+{n:'Honors Precalculus',l:'Honors',g:11,pre:['Algebra II'],t:['eng','cs','med','bus']},
+{n:'AP Calculus AB',l:'AP',g:12,pre:['Precalculus'],t:['eng','cs','med','bus']},
+{n:'AP Statistics',l:'AP',g:11,pre:['Algebra II'],t:['med','bus','cs','law']},
+{n:'AP Computer Science A',l:'AP',g:11,pre:['Computer Science Principles'],t:['cs','eng']},
+{n:'AP Physics 1',l:'AP',g:11,pre:['Algebra II'],t:['eng','cs']},
+{n:'AP Chemistry',l:'AP',g:11,pre:['Chemistry'],t:['med','eng']},
+{n:'AP Biology',l:'AP',g:11,pre:['Chemistry'],t:['med']},
+{n:'Anatomy & Physiology',l:'Honors',g:11,pre:['Biology'],t:['med']},
+{n:'AP Psychology',l:'AP',g:11,pre:[],t:['med','law']},
+{n:'Advanced Engineering Design',l:'Honors',g:11,pre:['Engineering Design'],t:['eng']},
+{n:'Cybersecurity',l:'CP',g:11,pre:['Computer Science Principles'],t:['cs']},
+{n:'AP Macroeconomics',l:'AP',g:11,pre:[],t:['bus','law']},
+{n:'Accounting & Finance',l:'CP',g:11,pre:[],t:['bus']},
+{n:'AP Language & Composition',l:'AP',g:11,pre:['English 10'],t:['law','arts','bus','med']},
+{n:'AP US History',l:'AP',g:11,pre:['US History I'],t:['law','bus','arts']},
+{n:'AP Government & Politics',l:'AP',g:12,pre:[],t:['law','bus']},
+{n:'Public Speaking & Debate',l:'CP',g:11,pre:[],t:['law','bus']},
+{n:'Honors Spanish IV',l:'Honors',g:11,pre:['Spanish III'],t:['law','bus','med']},
+{n:'AP Art & Design',l:'AP',g:11,pre:[],t:['arts']},
+{n:'Digital Media & Design',l:'CP',g:11,pre:[],t:['arts','bus']}];
+const OPP=[
+ {n:'Rutgers RITMS Summer Research Program',k:'Research internship',t:['sci','med','eng','psych'],g:10,d:'Hands-on research with Rutgers scientists. High-school applicants must be at least 16, enrolled in high school, and meet the current GPA and grade-level rules.',url:'https://ritms.rutgers.edu/education-training/ritms-summer-research-program/'},
+ {n:'Rutgers NJMS High School Research Internships',k:'Research internship',t:['med','sci','psych'],g:10,d:'Students arrange a host faculty mentor and complete required approvals and parent consent. Applicants must be at least 16; placements are not automatic.',url:'https://research-office.njms.rutgers.edu/training-programs/high-school'},
+ {n:'Rutgers high-school research directory',k:'Research',t:['sci','med','psych','cs','eng'],g:9,d:'Explore research programs for grades 9–12, including molecular biology, bioinformatics, math, and health sciences. Check each program’s own eligibility.',url:'https://aresty.rutgers.edu/resources/research-opportunities-high-school-students'},
+ {n:'Psychology & behavioral-science research',k:'Psychology',t:['psych','med','sci'],g:9,d:'Explore psychology-related research and learn which labs or programs accept high-school students. Many university lab assistant roles are for enrolled college students, so confirm eligibility before applying.',url:'https://aresty.rutgers.edu/resources/research-opportunities-high-school-students'},
+ {n:'FIRST Scholarships',k:'Scholarship',t:['eng','cs'],g:9,d:'Scholarships and college funding opportunities for students involved in FIRST robotics. Review each sponsor’s criteria and deadlines.',url:'https://www.firstinspires.org/robotics/scholarships'},
+ {n:'Regeneron Science Talent Search',k:'Competition',t:['eng','med','cs','sci','psych'],g:12,d:'A research competition for eligible high-school seniors with an original independent research project. Check the current rules and deadline.',url:'https://www.societyforscience.org/regeneron-sts/'},
+ {n:'Congressional App Challenge',k:'Competition',t:['cs','eng','arts'],g:9,d:'Build an app or other software project and enter through your participating congressional district. District rules and deadlines vary.',url:'https://www.congressionalappchallenge.us/'},
+ {n:'NCWIT Aspirations in Computing',k:'Award',t:['cs','eng'],g:9,d:'Recognition and community for eligible students interested in computing and technology. Review the current award categories and application dates.',url:'https://www.aspirations.org/'},
+ {n:'Scholastic Art & Writing Awards',k:'Competition',t:['arts'],g:9,d:'Submit original writing or artwork for regional and national recognition. Categories, regional deadlines, and fees vary.',url:'https://www.artandwriting.org/awards/'},
+ {n:'National Merit Scholarship Program',k:'Scholarship',t:['all'],g:11,d:'Recognition begins with the PSAT/NMSQT, usually taken in 11th grade. Confirm score-selection rules for your state and year.',url:'https://www.nationalmerit.org/'},
+ {n:'The Gates Scholarship',k:'Scholarship',t:['all'],g:12,d:'A selective scholarship for eligible high-achieving students with significant financial need. Review all eligibility requirements before starting an application.',url:'https://www.thegatesscholarship.org/scholarship'},
+ {n:'Coca-Cola Scholars Program',k:'Scholarship',t:['all'],g:12,d:'Merit scholarship for high-school seniors emphasizing leadership, service, and academic achievement. Check current eligibility and application dates.',url:'https://www.coca-colascholarsfoundation.org/apply/'},
+ {n:'Hospital volunteering & job shadowing',k:'Volunteering',t:['med','psych'],g:10,d:'Ask local hospitals, clinics, counseling organizations, and community health programs about teen volunteer roles. Age limits and openings vary.',url:'https://www.rwjbh.org/patients-visitors/volunteer/'},
+ {n:'Local university professor outreach',k:'Research experience',t:['eng','cs','med','sci','psych','bus'],g:10,d:'Look for faculty whose work interests you, read their program requirements, and ask whether they accept high-school volunteers or interns.',url:'https://aresty.rutgers.edu/resources/research-opportunities-high-school-students'},
+ {n:'Local business internship / job shadow',k:'Internship',t:['bus'],g:11,d:'Reach out to local firms, banks, and startups to ask about supervised student projects or job-shadow days. Verify age and work-permit requirements.',url:'https://www.nj.gov/labor/youngworkers/'},
+ {n:'County or town government opportunities',k:'Civic experience',t:['law'],g:11,d:'Check your town or county website for youth advisory boards, volunteer projects, internships, and public meeting opportunities.',url:'https://www.nj.gov/state/'}
+];
+CAT.forEach(c=>{if(/AP (Chem|Bio|Phys|Calc|Stat)/.test(c.n))c.t.push('sci');if(/Psychology|Language|US History|Spanish/.test(c.n))c.t.push('edu')});
+const P=s=>s.split(';').map(x=>{const a=x.split('|');return{n:a[0],t:a[1].split(','),d:a[2]}});
+const SCH={demo:{n:'Demo High School',c:P('FTC Robotics|eng,cs|Build and program competition robots;Rocketry Team|eng|Design and launch high-power rockets;Coding Club|cs|Projects and hackathons;Science Olympiad|sci,eng,med|Team science events;HOSA|med|Health careers and service;DECA|bus|Business competitions;Mock Trial|law|Argue cases in a mock court;Model UN|law,bus|Debate global issues;Art Club|arts|Build a portfolio;Education Club|edu|Tutoring and teaching practice;Peer Tutoring|all|Teach what you know;National Honor Society|all|Service and leadership')},
+tech:{n:'Sample Tech Academy',c:P('Cybersecurity Club|cs|Capture-the-flag teams;Robotics|eng,cs|VEX and FIRST teams;3D Printing Lab|eng,arts|Prototype and make;Game Dev Club|cs,arts|Build and ship games;Math Team|eng,sci,cs|Competitions;Biotech Club|med,sci|Lab skills and projects;Entrepreneurs Club|bus|Pitch and launch ideas;Student Council|law,all|Lead school projects')},
+prep:{n:'Sample Prep School',c:P('Debate|law|Policy and Lincoln-Douglas;Investment Club|bus|Run a mock portfolio;Pre-Med Society|med|Speakers and shadowing;Engineering Club|eng|Build challenges;Literary Magazine|arts|Write and publish;Future Teachers|edu|Mentor younger students;Research Club|sci|Science fair projects;Service League|all|Community volunteering')},
+sb:{n:'South Brunswick High School',c:P('Aerospace Club|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Amnesty International|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Art Club|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Asian Cultural Club|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Badminton Club|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Biology & Medical Futures Club|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Black Onyx|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Chemistry Olympics|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Chess Club|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Computer Science Club|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Dead Presidents Society History Club (DPS)|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;DECA|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Future Business Leaders of America (FBLA)|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Future Educators Association (FEA)|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Future Viking Attorneys (Law Club/Mock Trial)|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Girls Who Code|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;HOSA|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Jazz Groups|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Mathletes|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Men\'s and Women\'s Choirs|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Model United Nations|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Muslim Student Association|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;National Honor Society|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Newspaper Club-Viking Vibe|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Peers Assisting Life Skills (PALS)|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Percussion Ensemble|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Pirandello Players|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;PRISM (GSA)|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Project Adventure|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Public Health Club|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Robotics Team|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;sbEarth - Environmental Club|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;SB Debate|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;SB Helping Hands|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Science League|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Science Olympiad Club|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;She\'s the First|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Small Ensembles|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Souled Out Youth Ministries|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Special Olympics|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;String Quartets|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Sweet & Savory|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Viking Closet|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Viking Leadership Alliance|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Viking Volunteers|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;W.I.S.H. Working in Senior Housing|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;World Language Club|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;X-STEM|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.;Youth 2 Youth|all|South Brunswick High School club. Check the school Activities page or contact the advisor for current meeting times and requirements.')},
+mine:{n:'My school (add your own clubs)',c:[]}};
+//SBHS 2026-27 course catalog (subset: math, science, CS, English, social studies, business, French, Spanish)
+const SBCAT=(()=>{let t=[],o=[];`#eng,cs,sci,med,bus
+Algebra I|CP|9||Math 8 >=90
+Geometry|CP|9|Algebra I|Algebra 1 >=73 (or Algebra 1 Plus >=93)
+Advanced Geometry|CP|9|Algebra I|Algebra 1 >=93
+Elements Of Geometry|CP|10|Algebra I|Algebra 1 >=65
+Algebra II|CP|9|Geometry;Elements Of Geometry|Algebra 1 and Geometry (or Elements) >=65
+Advanced Algebra II|CP|9|Geometry;Advanced Geometry|Geometry >=90 or Adv Geometry >=73, and Algebra 1 >=83
+Honors Algebra II|Honors|9|Advanced Geometry|Adv Geometry >=93 (rising 9th: also Algebra 1 >=93)
+College Algebra|CP|11|Algebra II|Algebra 2 >=73
+Pre-Calculus|CP|10|Algebra II;Advanced Algebra II|Algebra 2 >=83 or Adv Algebra 2 >=65
+Advanced Pre-Calculus|CP|10|Algebra II;Advanced Algebra II;Honors Algebra II|Algebra 2 >=93, Adv Alg 2 >=73 or Honors Alg 2 >=65
+Honors Pre-Calculus|Honors|10|Advanced Algebra II;Honors Algebra II|Adv Algebra 2 >=93 or Honors Algebra 2 >=80
+Calculus|CP|11|Advanced Pre-Calculus;Honors Pre-Calculus;Pre-Calculus|Adv PreCalc >=70, Honors Pre-Calc >=65 or PreCalc >=83
+College Calculus|AP|11|Advanced Pre-Calculus;Honors Pre-Calculus|Adv PreCalc >=87 or Honors Pre-Calc >=70
+AP Calculus AB|AP|10|Honors Pre-Calculus;College Calculus;Advanced Pre-Calculus|80% Honors Pre-Calc or College Calc, 90% Calculus, or 93% Adv Precalc
+AP Calculus BC|AP|10|Honors Pre-Calculus;AP Calculus AB;College Calculus|90% Honors Pre-Calc, or 83% AP Calc AB / College Calc
+Multivariable Calculus & Linear Algebra|AP|10|AP Calculus BC;AP Calculus AB|AP Calc BC >=80, or AP Calc AB >=93 and a 5 on the BC exam
+Differential Equations|AP|10|Multivariable Calculus|MCLA >=83
+Introduction To Statistics|CP|12|Pre-Calculus;College Algebra;Algebra II|Precalc >=65, College Algebra >=73, or 73% in any Algebra II
+AP Statistics|AP|11|Honors Pre-Calculus;Advanced Pre-Calculus;Calculus|Passing Honors Pre-Calc, 83% Adv Precalc, or 73% in Calculus/College Calc/AP Calc
+Discrete Math I|CP|12|Algebra I|Algebra 1 >=65 and Geometry >=65
+#eng,sci,med
+Physical & Earth Science|CP|9||None
+Physics I|CP|9|Algebra I|Algebra 1 >=83 (or Algebra 1 Plus >=90)
+Honors Physics 1|Honors|9|Algebra I|87% Algebra I plus 87% Adv Geometry or 90% Geometry (or strong Algebra II/Precalc)
+AP Physics 1|AP|9|Physics I;Honors Physics 1;Physical & Earth Science|70% Honors Physics 1, 83% Physics I or 93% PES; plus 90% Alg II and 90% Geometry
+Biology I|CP|10|Physical & Earth Science;Physics I|PES (10th-grade reading level recommended)
+Honors Biology I|Honors|10|Physical & Earth Science;Physics I;Honors Physics 1|93% PES, 83% Physics I or 77% Hon Physics; Chemistry (or co-enroll); 90% Academic English
+Biology II|CP|10|Biology I;Honors Biology I|Biology >=70 and PES or Physics
+Chemistry I|CP|10|Algebra I;Physical & Earth Science;Physics I|83% Algebra I (93% Alg 1 Plus) or 77% Alg II, AND 87% PES or 80% Physics I
+Honors Chemistry I|Honors|10|Algebra I;Physical & Earth Science;Physics I|90% Algebra I or 83% Alg II, AND 90% PES or 83% Physics I
+Honors Human Anatomy & Physiology|Honors|11|Biology I;Honors Biology I|80% Biology I or 77% Hon Bio, AND 77% Chem I or 73% Hon Chem
+Biotechnology|CP|11|Biology I;Honors Biology I|77% Biology (75% Honors) AND 77% Chem I (75% Honors)
+AP Biology|AP|11|Biology I;Honors Biology I|87% Bio I or 83% Hon Bio; 87% Chem I or 83% Hon Chem; Algebra II 87%; English 90%
+AP Chemistry|AP|10|Chemistry I;Honors Chemistry I|87% Chem I (83% Honors), a first-year physics (or 93% PES), 93% Algebra II
+AP Environmental Science|AP|11|Biology I;Honors Biology I|80% Hon Bio or 83% Bio; 80% Hon Chem or 83% Chem; 87% Algebra II
+AP Physics C|AP|11|Physics I;Honors Physics 1;AP Physics 1|Physics >=87, Hon Physics 1 >=83 or AP Physics 1 >75; calculus done or enrolled
+Organic Chemistry|AP|10|AP Chemistry|AP Chemistry >=65
+Modern Physics|AP|11|AP Physics C|AP Physics C >90
+#cs,eng
+Computer Science In The 21st Century|CP|9|Algebra I|Algebra 1 >=87
+Computer Science I|CP|10|Algebra I|Algebra 1 >=87
+AP Computer Science A|AP|10|Computer Science In The 21st Century;Computer Science I|CS21 or CS1 >=83
+AP Computer Science Principles|AP|11|Algebra II;Advanced Algebra II;Honors Algebra II|Algebra 2 >=83, Adv Alg 2 >=80 or Honors Alg 2 >=73
+CS Topics: Mobile App Development|AP|11|AP Computer Science A|AP Comp Sci A >=83
+CS Topics: Virtual Reality & Game Design|AP|11|AP Computer Science A|AP Comp Sci A >=83
+CS Topics: Data Structures|AP|12|Mobile App Development|Mobile App Development >=83
+AP Cybersecurity|AP|12|AP Computer Science Principles;AP Computer Science A|AP CS Principles >83 or completed AP CS A
+#law,edu,arts,bus
+Honors English II|Honors|10|English I|80% Honors English I or 90% Academic English I
+Academic English II|CP|10|English I|English I or Academic English I
+Honors English III|Honors|11|English II|80% Honors English II or 90% Academic English II
+Academic English III|CP|11|English II|Academic or Honors English II
+AP English III-Lang/Comp.|AP|11|English II|87% Honors English II or 93% Academic English II
+Honors English IV|Honors|12|English III|80% Honors English III or 90% Academic English III
+English IV College Composition|AP|12|English III|80% AP Eng III, 87% Honors Eng III or 93% Academic Eng III
+AP English IV-Lit/Comp|AP|12|English III|87% Honors Eng III, 85% AP Eng III or 93% Academic Eng III
+Academic English IV (choose a theme)|CP|12|English III|Academic, Honors or AP English III
+Honors Public Speaking|Honors|11||None
+College Public Speaking|AP|11|English II|80% Academic English II or III, or teacher recommendation
+Creative Writing|CP|10||None
+#law,edu,bus
+Honors U.S. History|Honors|10|American Experiment|90% Academic or 80% Honors American Experiment
+Academic Global Studies|CP|11|U.S. History|US or Academic US History
+Honors Global Studies|Honors|11|U.S. History|80% Honors/AP US History or 90% Academic US History
+AP US History|AP|10|American Experiment|90% Honors AmExp/US/Global + 93% Academic Eng (or 83% Honors Eng); or Pathway 2 (93% Academic AmExp + teacher rec)
+AP World History: Modern (Jr.)|AP|11|U.S. History|93% Honors US History or 70% AP US History
+AP European History (Jr)|AP|11|U.S. History|87% Honors US, 70% AP US or 93% Academic US
+AP US Government & Politics (Jr.)|AP|11|U.S. History|87% Honors US, 70% AP US or 93% Academic US
+AP Psychology|AP|11|U.S. History;Global Studies;Biology;Human Behavior|93% Academic / 90% Honors / 87% AP in US Hist, Global or Biology; or 90% Human Behavior
+AP African American Studies|AP|11||None
+AP Comparative Government & Politics (Sr.)|AP|12|Global Studies;World History|Any Global Studies or AP World History
+AP European History(Sr)|AP|12||None
+AP US Government & Politics(Sr)|AP|12||None
+AP World History: Modern(Sr)|AP|12|Global Studies|Global Studies
+#bus,law
+AP Microeconomics|AP|11||None
+AP Macroeconomics|AP|11||None
+Business Org. & Management|AP|10||None (dual credit)
+Concepts Of Business Management|AP|11|Business Org. & Management|>=73% Business Org & Mgmt (>=80% recommended)
+College Accounting I: Financial Accounting|AP|10||None (dual credit)
+College Accounting II: Managerial Accounting|AP|11|College Accounting I|73% Financial Accounting
+Academic Personal Financial Management|CP|11|U.S. History|80% US History or passing Academic/Honors/AP US History
+#all
+Spanish II|CP|9|Spanish I|Passing Spanish I or teacher rec
+Spanish III|CP|10|Spanish II|Spanish II
+Honors Spanish III|Honors|10|Spanish II|90% Spanish II or teacher rec
+Spanish IV|CP|10|Spanish III|Passing Spanish III
+Honors Spanish IV|Honors|11|Spanish III|88% Honors Spanish III or 93% Spanish III + teacher rec
+Honors Spanish V|Honors|12|Spanish IV|Honors Spanish IV or 85% Spanish IV + teacher rec
+AP Spanish V|AP|11|Spanish IV|88% Honors Spanish IV or teacher rec + placement
+French II|CP|9|French I|Passing French I or teacher rec
+French III|CP|10|French II|Passing French II
+Honors French III|Honors|10|French II|90% French II or teacher rec
+French IV|CP|11|French III|Passing French III
+Honors French IV|Honors|11|French III|88% Honors French III or 93% French III + teacher rec
+Honors French V|Honors|12|French IV|88% Honors French IV or 93% French IV + teacher rec
+AP French V|AP|12|French IV|88% Honors French IV + teacher rec`.split('\n').forEach(l=>{if(l[0]==='#'){t=l.slice(1)==='all'?Object.keys(GOALS):l.slice(1).split(',');return}const a=l.split('|');o.push({n:a[0],l:a[1],g:+a[2],pre:a[3]?a[3].split(';'):[],req:a[4],t,any:1})});return o})();
+const BM="javascript:(()=>{const cs=[],seen={};document.querySelectorAll('tr').forEach(r=>{const t=[...r.querySelectorAll('td,th')].map(c=>c.innerText.trim().replace(/\\s+/g,' '));const m=t.map(x=>x.match(/(\\d{1,3}(?:\\.\\d+)?)\\s*%/)).find(Boolean);const n=t.find(x=>/[A-Za-z]{4}/.test(x)&&!/%/.test(x)&&x.length<70);if(m&&n&&!seen[n]){seen[n]=1;cs.push({n,l:/(^|\\s)AP\b/.test(n)?'AP':/Honors|Hon\b/i.test(n)?'Honors':'CP',g:+m[1]})}});prompt('Found '+cs.length+' classes. Copy this text, then paste it into Pathwise Settings > Import:',JSON.stringify({courses:cs}))})()";
+const COL='MIT|MA|3.9|eng,cs,sci;Stanford|CA|3.9|eng,cs,sci,med,bus,law;Caltech|CA|3.9|eng,sci,cs;Carnegie Mellon|PA|3.9|cs,eng,arts;Georgia Tech|GA|3.9|eng,cs,sci;Cornell|NY|3.9|eng,bus,med,sci;Princeton|NJ|3.9|eng,sci,law,bus,cs;Johns Hopkins|MD|3.9|med,sci,eng;Duke|NC|3.9|med,eng,law,bus;University of Michigan|MI|3.9|eng,bus,cs,med,law;UC Berkeley|CA|3.9|cs,eng,sci,bus;UCLA|CA|3.9|med,arts,law,bus,eng;University of Virginia|VA|3.9|bus,law,eng,edu;University of Florida|FL|3.9|eng,bus,med,law;Northeastern|MA|3.8|eng,cs,bus,med;Villanova|PA|3.8|bus,eng,law,edu;Boston University|MA|3.8|bus,med,law,arts,edu;University of Maryland|MD|3.8|eng,cs,bus,edu;Pitt|PA|3.8|med,sci,eng,bus;Binghamton|NY|3.8|bus,eng,sci,edu;Rutgers University|NJ|3.7|bus,cs,eng,med,law,arts,edu,sci;Stevens Institute|NJ|3.7|eng,cs,bus;TCNJ|NJ|3.7|eng,bus,med,edu;Purdue|IN|3.7|eng,cs,sci;Virginia Tech|VA|3.7|eng,cs,sci;UMass Amherst|MA|3.7|cs,eng,bus,sci,edu;Stony Brook|NY|3.7|med,sci,eng,cs;Ohio State|OH|3.7|eng,bus,med,edu,sci;Penn State|PA|3.6|eng,bus,cs,med,edu,sci;Drexel|PA|3.6|eng,cs,med,bus,arts;RIT|NY|3.6|eng,cs,arts;University of Delaware|DE|3.6|eng,bus,arts,edu,sci;NJIT|NJ|3.5|eng,cs,arts;Temple|PA|3.5|med,bus,law,arts,edu;Montclair State|NJ|3.4|edu,arts,bus;Rowan University|NJ|3.4|eng,bus,med,arts,edu;Arizona State|AZ|3.4|eng,bus,cs,arts;Kean University|NJ|3.2|edu,bus,arts;Yale|CT|3.9|eng,cs,sci,law,arts;Harvard|MA|3.9|med,law,bus,sci,cs;Columbia|NY|3.9|eng,cs,med,law,bus,arts;University of Pennsylvania|PA|3.9|bus,eng,med,cs;Brown|RI|3.9|cs,eng,sci,arts;Dartmouth|NH|3.9|eng,med,bus,sci;Northwestern|IL|3.9|eng,med,bus,arts;Rice University|TX|3.9|eng,cs,sci,med;Washington University in St. Louis|MO|3.9|med,eng,bus,sci;Emory University|GA|3.8|med,bus,sci;University of Southern California|CA|3.8|eng,cs,arts,bus;University of Texas at Austin|TX|3.8|eng,cs,bus,sci;University of Washington|WA|3.8|cs,eng,med,sci;University of Wisconsin–Madison|WI|3.7|eng,cs,sci,bus;University of Minnesota|MN|3.6|eng,cs,sci,med;University of Connecticut|CT|3.6|eng,bus,med,edu;Lehigh University|PA|3.7|eng,bus;Rensselaer Polytechnic Institute|NY|3.7|eng,cs,sci;Worcester Polytechnic Institute|MA|3.7|eng,cs,sci;Embry-Riddle Aeronautical University|FL|3.5|eng,sci;University of Colorado Boulder|CO|3.6|eng,cs,sci;Oregon State University|OR|3.5|eng,cs,sci;University of Illinois Urbana-Champaign|IL|3.9|eng,cs,sci,bus'.split(';').map(x=>{const a=x.split('|');return{n:a[0],st:a[1],a:+a[2],s:a[3].split(',')}});
+const NICHE_COLLEGES=[{n:'Olin College of Engineering',st:'MA',a:3.7,s:['eng']},{n:'Cooper Union',st:'NY',a:3.8,s:['eng','arts']},{n:'Rose-Hulman Institute of Technology',st:'IN',a:3.6,s:['eng','cs']},{n:'Worcester Polytechnic Institute',st:'MA',a:3.6,s:['eng','cs','sci']},{n:'Rensselaer Polytechnic Institute',st:'NY',a:3.6,s:['eng','cs','sci']},{n:'Colorado School of Mines',st:'CO',a:3.6,s:['eng','sci']},{n:'Harvey Mudd College',st:'CA',a:3.9,s:['eng','cs','sci']},{n:'Webb Institute',st:'NY',a:3.7,s:['eng']},{n:'Embry-Riddle Aeronautical University',st:'FL',a:3.4,s:['eng','sci']},{n:'NJIT Albert Dorman Honors College',st:'NJ',a:3.8,s:['eng','cs','sci']},{n:'Case Western Reserve University',st:'OH',a:3.8,s:['med','sci','eng']},{n:'Babson College',st:'MA',a:3.7,s:['bus']},{n:'Bentley University',st:'MA',a:3.6,s:['bus']},{n:'Claremont McKenna College',st:'CA',a:3.8,s:['law','bus']},{n:'Bard College',st:'NY',a:3.5,s:['arts']},{n:'Sarah Lawrence College',st:'NY',a:3.5,s:['arts']},{n:'The New School',st:'NY',a:3.5,s:['arts']},{n:'Savannah College of Art and Design',st:'GA',a:3.4,s:['arts']},{n:'Ringling College of Art and Design',st:'FL',a:3.5,s:['arts']},{n:'SUNY College of Environmental Science and Forestry',st:'NY',a:3.5,s:['sci']},{n:'DigiPen Institute of Technology',st:'WA',a:3.5,s:['cs','arts']},{n:'Minerva University',st:'CA',a:3.8,s:['law','bus','cs']},{n:'Hampshire College',st:'MA',a:3.4,s:['arts','sci']}];
+const defCats=()=>['Tests|50','Quizzes|20','Homework|20','Classwork|10'].map(x=>{const a=x.split('|');return{n:a[0],w:+a[1],gw:+a[1],items:[]}});
+function mkc(n,l,p,d,r,t,base,c){let seed=n.length*7+base;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+return{n,l,p,d,r,t,c,g:base,cats:[['Tests','Test',50],['Quizzes','Quiz',20],['Homework','HW',20],['Classwork','Classwork',10]].map(([cn,sn,w],ci)=>({n:cn,w,gw:w,items:Array.from({length:ci?4:3},(_,i)=>{const m=ci?10:100;return{n:sn+' '+(i+1),s:Math.min(m,Math.round(m*(base+(rnd()-.5)*10)/100)),m,h:0}})}))}}
+// Tag school clubs by subject so the selected career goal changes their relevance and order.
+const CLUB_GOAL_MAP={
+ 'Aerospace Club':['eng','sci'],'Art Club':['arts'],'Biology & Medical Futures Club':['med','sci','psych'],
+ 'Chemistry Olympics':['sci','med','eng'],'Computer Science Club':['cs','eng'],'DECA':['bus'],
+ 'Future Business Leaders of America (FBLA)':['bus'],'Future Educators Association (FEA)':['edu'],
+ 'Future Viking Attorneys (Law Club/Mock Trial)':['law'],'Girls Who Code':['cs','eng'],'HOSA':['med','sci','psych'],
+ 'Mathletes':['eng','cs','sci'],'Model United Nations':['law','bus'],'Peers Assisting Life Skills (PALS)':['edu','psych'],
+ 'Public Health Club':['med','sci','psych'],'Robotics Team':['eng','cs'],'SB Debate':['law'],
+ 'Science League':['sci','med','eng'],'Science Olympiad Club':['sci','eng','med'],'Amnesty International':['law'],
+ 'Dead Presidents Society History Club (DPS)':['law'],'Sweet & Savory':['bus','arts'],'Viking Leadership Alliance':['bus','edu'],
+ 'W.I.S.H. Working in Senior Housing':['med','psych'],'X-STEM':['eng','cs','sci'],'Youth 2 Youth':['psych','edu'],
+ 'Jazz Groups':['arts'],'Men\'s and Women\'s Choirs':['arts'],'Percussion Ensemble':['arts'],'Small Ensembles':['arts'],
+ 'String Quartets':['arts'],'Pirandello Players':['arts'],'Newspaper Club-Viking Vibe':['arts','law'],
+ 'World Language Club':['edu'],'SB Helping Hands':['edu','psych'],'Viking Volunteers':['edu','med'],
+ 'Special Olympics':['edu','med'],'PRISM (GSA)':['psych','law'],'Asian Cultural Club':['arts','edu']
+};
+if(SCH.sb&&Array.isArray(SCH.sb.c))SCH.sb.c.forEach(c=>{c.t=CLUB_GOAL_MAP[c.n]||['all']});
+const DEMO=()=>({demo:1,auth:0,name:'Demo Student',grade:10,school:'sb',goal:'cs',targets:['Rutgers University'],w:{AP:1,Honors:.5,CP:0},day:'A',clock:'',clockAt:0,cw:0,wi:0,open:null,q:'',st:'All',show:{sched:1,grades:1,notes:1,plan:1,col:1,clubs:1,myplan:1,opps:1},done:['Algebra I','Geometry','Biology I','English 9'],myClubs:[],schoolCourses:[],customColleges:[],collegeStatus:{},clubStatus:{},personalEvents:[],notes:{goals:'',free:'',hw:[],join:[]},courses:[mkc('English 10','CP',1,'AB','214','Sample Teacher',65+Math.floor(Math.random()*31),1),mkc('Geometry','CP',2,'AB','108','Sample Teacher',65+Math.floor(Math.random()*31),1),mkc('Biology I','CP',3,'AB','Lab 3','Sample Teacher',65+Math.floor(Math.random()*31),1),mkc('World History','CP',4,'AB','220','Sample Teacher',65+Math.floor(Math.random()*31),1),mkc('Computer Science','CP',5,'A','305','Sample Teacher',65+Math.floor(Math.random()*31),1),mkc('Spanish II','CP',5,'B','118','Sample Teacher',65+Math.floor(Math.random()*31),1),mkc('Art Foundations','CP',6,'A','Studio','Sample Teacher',65+Math.floor(Math.random()*31),1),mkc('Physical Education','CP',6,'B','Gym','Sample Teacher',65+Math.floor(Math.random()*31),1)]});
+let S,TAB='sched';
+try{S=Object.assign(DEMO(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=DEMO()}
+if(S.demo&&S.name==='Alex Rivera'){S=DEMO();try{localStorage.removeItem(KEY)}catch(e){}}
+S.customColleges=S.customColleges||[];S.collegeStatus=S.collegeStatus||{};S.clubStatus=S.clubStatus||{};S.personalEvents=S.personalEvents||[];
+S.open=null;
+let saveT=0;
+const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(save,400)};
+const flushSave=()=>{if(saveT){clearTimeout(saveT);saveT=0;save()}};
+addEventListener('pagehide',flushSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave()});
+const save=()=>{saveT=0;try{localStorage.setItem(KEY,JSON.stringify(S));window.dispatchEvent(new CustomEvent('pathwise:state-saved'))}catch(e){}};
+const applyTheme=()=>{const theme=localStorage.getItem('pathwise:theme')||'light';document.documentElement.dataset.theme=theme;const b=document.getElementById('theme-toggle');if(b){b.textContent=theme==='dark'?'Light mode':'Dark mode';b.setAttribute('aria-pressed',String(theme==='dark'))}};
+const tourSteps=[['sched','Schedule','See A/B-day classes, times, rooms, and what is happening right now.'],['grades','Grades','Choose a marking period, open a class, review assignment scores, and test what-if grades.'],['notes','Notes','Keep goals, quick notes, homework, and clubs you want to join.'],['plan','Course planner','Explore courses that fit your interests and prerequisites.'],['col','Colleges','Save college targets and track application status.'],['clubs','Clubs','Browse clubs; those related to your career goal appear first.'],['myplan','My plans','Organize activities and personal next steps.'],['opps','Opportunities','Explore scholarships, research, internships, and competitions. Verify deadlines with official sources.'],['set','Settings','Update preferences, GPA weighting, visible sections, and data tools.']];
+let tourIndex=0;
+function finishTour(){const el=document.getElementById('pw-tour-shade');if(el)el.remove();S.tourDone=1;save()}
+function drawTour(){let el=document.getElementById('pw-tour-shade');if(!el){el=document.createElement('div');el.id='pw-tour-shade';el.className='tour-shade';el.innerHTML='<section class="tour-box" role="dialog" aria-modal="true" aria-labelledby="pw-tour-title"><div class="lbl" id="pw-tour-count"></div><div class="tour-progress"><i id="pw-tour-bar"></i></div><h2 id="pw-tour-title"></h2><p class="mu" id="pw-tour-copy"></p><div class="row" style="justify-content:space-between"><button class="btn" id="pw-tour-skip">Skip tour</button><div class="row"><button class="btn" id="pw-tour-prev">Back</button><button class="btn p" id="pw-tour-next">Next</button></div></div></section>';document.body.appendChild(el);el.querySelector('#pw-tour-skip').onclick=finishTour;el.querySelector('#pw-tour-prev').onclick=()=>{tourIndex=Math.max(0,tourIndex-1);drawTour()};el.querySelector('#pw-tour-next').onclick=()=>{if(tourIndex>=tourSteps.length-1){finishTour();return}tourIndex++;TAB=tourSteps[tourIndex][0];render();drawTour()}}const step=tourSteps[tourIndex];el.querySelector('#pw-tour-count').textContent='PATHWISE TOUR · '+(tourIndex+1)+' OF '+tourSteps.length;el.querySelector('#pw-tour-title').textContent=step[1];el.querySelector('#pw-tour-copy').textContent=step[2];el.querySelector('#pw-tour-bar').style.width=((tourIndex+1)/tourSteps.length*100)+'%';el.querySelector('#pw-tour-prev').disabled=tourIndex===0;el.querySelector('#pw-tour-next').textContent=tourIndex===tourSteps.length-1?'Finish':'Next'}
+function startTour(){if(!S.auth)return;tourIndex=0;TAB=tourSteps[0][0];drawTour();render();drawTour()}
+window.pathwiseMaybeTour=()=>{if(S.auth&&!S.tourDone)startTour()};window.pathwiseStartTour=startTour;
+const defaultAccent=()=>document.documentElement.dataset.theme==='dark'?'#3DD6A0':(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'?'#3DD6A0':'#58D6A4');
+const setFavicon=(hex,lightAcc)=>{const l=document.querySelector('link[rel=icon]');if(l)l.href='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="${hex}"/><path d="M12 45c10 0 9-18 19-18s7 12 21 12" fill="none" stroke="${lightAcc?'#0B0F0E':'#fff'}" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="20" r="6" fill="${lightAcc?'#0B0F0E':'#fff'}"/></svg>`)};
+const applyAccent=(value,save=true)=>{if(!/^#[0-9a-fA-F]{6}$/.test(value))return false;const hex=value.toUpperCase(),r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16),lum=(.2126*r+.7152*g+.0722*b)/255;document.documentElement.style.setProperty('--acc',hex);document.documentElement.style.setProperty('--accink',lum>.62?`color-mix(in srgb,${hex} 25%,#0B0F0E)`:'#FFFFFF');document.documentElement.style.setProperty('--acc-hi',lum<.45?`color-mix(in srgb,${hex} 55%,#fff)`:hex);setFavicon(hex,lum>.62);if(save)localStorage.setItem('pathwise:accent',hex);const picker=document.getElementById('accent-color-picker'),input=document.getElementById('accent-color-hex');if(picker)picker.value=hex;if(input)input.value=hex;document.querySelectorAll('.accent-swatch').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.color.toUpperCase()===hex)));return true};
+if(localStorage.getItem('pathwise:accent')){const savedAccent=localStorage.getItem('pathwise:accent');applyAccent(savedAccent.toUpperCase()==='#0F6B4F'?'#58D6A4':savedAccent,false);if(savedAccent.toUpperCase()==='#0F6B4F')localStorage.setItem('pathwise:accent','#58D6A4')}
+document.addEventListener('input',e=>{if(e.target.id==='accent-color-picker')applyAccent(e.target.value);if(e.target.id==='accent-color-hex'&&/^#[0-9a-fA-F]{6}$/.test(e.target.value))applyAccent(e.target.value)},true);
+document.addEventListener('change',e=>{if(e.target.id==='accent-color-hex'&&!applyAccent(e.target.value)){e.target.value=localStorage.getItem('pathwise:accent')||defaultAccent()}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="accent-preset"]');if(b){applyAccent(b.dataset.color);return}if(e.target.closest('[data-act="accent-reset"]')){localStorage.removeItem('pathwise:accent');document.documentElement.style.removeProperty('--acc');document.documentElement.style.removeProperty('--accink');document.documentElement.style.removeProperty('--good');const d=defaultAccent();const p=document.getElementById('accent-color-picker'),h=document.getElementById('accent-color-hex');if(p)p.value=d;if(h)h.value=d;document.querySelectorAll('.accent-swatch').forEach(el=>el.setAttribute('aria-pressed','false'))}},true);
+document.getElementById('theme-toggle').addEventListener('click',()=>{localStorage.setItem('pathwise:theme',document.documentElement.dataset.theme==='dark'?'light':'dark');applyTheme();if(!S.auth)render()});
+document.getElementById('tour-toggle').addEventListener('click',startTour);
+document.getElementById('alerts-toggle').addEventListener('click',async()=>{const b=document.getElementById('alerts-toggle');if(localStorage.getItem('pathwise:alerts')==='1'){localStorage.removeItem('pathwise:alerts');b.textContent='Enable grade alerts';alert('Grade alerts are paused.');return}if(!('Notification'in window)){alert('This browser does not support desktop notifications.');return}const p=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;if(p==='granted'){localStorage.setItem('pathwise:alerts','1');b.textContent='Grade alerts enabled';alert('Grade alerts are enabled. Keep Pathwise open and signed in for 10-minute checks.')}else{localStorage.removeItem('pathwise:alerts');alert('Browser notifications are blocked. Allow notifications for this site to enable grade alerts.')}});
+applyTheme();
+const mins=t=>{const a=String(t).split(':');return +a[0]*60+ +a[1]};
+const nowS=()=>{if(S.clock)return mins(S.clock)*60+(Date.now()-S.clockAt)/1000;const d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()};
+const fmt=s=>{s=Math.floor(s)%86400;const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h%12||12)+':'+String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+' '+(h<12?'AM':'PM')};
+const dateKey=v=>{const s=String(v||'').trim();let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return m[3]+'-'+String(m[1]).padStart(2,'0')+'-'+String(m[2]).padStart(2,'0');m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[3]).padStart(2,'0');return ''};
+const localTodayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const todayScheduleRows=()=>{const today=localTodayKey();return (Array.isArray(S.schedule)?S.schedule:[]).filter(k=>dateKey(k.date)===today)};
+const keyOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const schoolDaysBetween=(from,to)=>{let n=0;const d=new Date(from),step=from<to?1:-1;for(let i=0;i<400&&(step>0?d<to:d>to);i++){d.setDate(d.getDate()+step);const w=d.getDay();if(w&&w<6)n+=step}return n};
+/* Which letter day is today (or the next school day on a weekend)? Genesis's own label wins; otherwise alternate from the
+   nearest date Genesis labelled. shortcut: holidays inside that gap flip the estimate, so it is marked as an estimate. */
+function detectDay(){const known=new Map();(Array.isArray(S.schedule)?S.schedule:[]).forEach(k=>{const dk=dateKey(k.date);if(dk&&(k.d==='A'||k.d==='B'))known.set(dk,k.d)});
+const t=new Date();t.setHours(0,0,0,0);const w=t.getDay(),weekend=w===0||w===6;if(weekend)t.setDate(t.getDate()+(w===6?2:1));
+if(known.has(keyOf(t)))return{d:known.get(keyOf(t)),how:'genesis',weekend,date:t};
+let best=null;for(const[k,d]of known){const dt=new Date(k+'T00:00:00'),gap=Math.abs(dt-t);if(!best||gap<best.gap)best={dt,d,gap}}
+if(!best||best.gap>45*864e5)return{d:'',how:'',weekend,date:t};
+const n=schoolDaysBetween(best.dt,t);return{d:Math.abs(n)%2===0?best.d:(best.d==='A'?'B':'A'),how:'estimate',weekend,date:t}}
+const autoSelectTodayDay=()=>{const today=localTodayKey();if(S.dayAutoDate!==today){S.dayAutoDate=today;S.dayManual=0}const info=detectDay();S.detectedDay=info.d;S.dayInfo=info;if(info.d&&!S.dayManual)S.day=info.d};
+function dayBadge(){const i=S.dayInfo||{},d=i.d;if(!d)return`<div class="hero-day"><span class="hd-l">${S.day}</span><span class="hd-s">day</span><small>Genesis hasn’t said which day it is. Pick one below.</small></div>`;
+const when=i.weekend?i.date.toLocaleDateString('en-US',{weekday:'long'}):'Today',viewing=S.day!==d;const note=viewing?`${when} is ${d} day. <button class="lk hd-back" data-act="day" data-v="${d}" data-auto="1">Back to ${d} day</button>`:i.how==='estimate'?'Estimated from your Genesis schedule':'From your Genesis schedule';
+return`<div class="hero-day"><span class="hd-w">${viewing?'Viewing':when+' is'}</span><span class="hd-l">${S.day}</span><span class="hd-s">day</span><small>${note}</small></div>`}
+const rowKey=k=>[k.periodLabel||k.p,norm(k.n),k.start].join('|');
+const dayList=d=>{const src=Array.isArray(S.schedule)&&S.schedule.length?S.schedule:S.courses;const todays=todayScheduleRows();const seen=new Set();/* Genesis returns the same class for every scanned date of a letter day; keep one per period. */const base=(todays.length&&d===S.detectedDay? todays:src).filter(k=>(k.d==='AB'||k.d===d)&&!seen.has(rowKey(k))&&seen.add(rowKey(k)));return base.sort((a,b)=>(+a.p||99)-(+b.p||99)||String(a.periodLabel||'').localeCompare(String(b.periodLabel||''))||String(a.n).localeCompare(String(b.n)))}
+const periodTimes=k=>(k.start&&k.end)?[k.start,k.end]:(PER[(Math.max(1,Math.min(PER.length,+k.p||1)))-1]||PER[0]);
+const periodMinutes=v=>{let m=String(v||'').match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/i);if(!m)return 0;let h=+m[1],mi=+(m[2]||0);if(m[3]){if(h===12)h=0;if(m[3].toUpperCase()==='PM')h+=12;}return h*60+mi};
+const edited=i=>i.os!==undefined&&(+i.os!==+i.s||+i.om!==+i.m);
+const isWi=i=>i.h||edited(i);
+function gradeOf(k,wi){/* Category-weighted average. baseline = Genesis's own scores; projected = what's on screen now (edited scores and added what-ifs).
+ The official Genesis grade is shifted by (projected - baseline), so edits move it the right way even when Genesis weights differ slightly. */
+const calc=projected=>{let t=0,sw=0;(k.cats||[]).forEach(c=>{const it=(c.items||[]).filter(i=>projected||!i.h).map(i=>projected?[+i.s||0,+i.m||0]:[+(i.os??i.s)||0,+(i.om??i.m)||0]),m=it.reduce((a,x)=>a+x[1],0);if(m>0){t+=(+c.w||0)*it.reduce((a,x)=>a+x[0],0)/m;sw+=+c.w||0}});return sw?100*t/sw:null};
+const has=(k.cats||[]).some(c=>c.items.length),noOfficial=k.g==null||k.g==='';if(noOfficial)return has?calc(!!wi):null;const official=Number(k.g)||0;if(!has||!wi||!k.cats.some(c=>c.items.some(isWi)))return official;const baseline=calc(false),projected=calc(true);return baseline===null||projected===null?official:Math.max(0,official+(projected-baseline))}
+function gpa(wi,list=S.courses){let u=0,w=0,c=0;list.forEach(k=>{const raw=gradeOf(k,wi);if(raw==null)return;const g=roundedGrade(raw),p=pts(g)[0],cr=+k.c||1,bonus=g>=70?(S.w[k.l]||0):0;u+=p*cr;w+=(p+bonus)*cr;c+=cr});return c?{u:u/c,w:w/c}:{u:0,w:0}}
+const pctTxt=it=>+it.m>0?(100*it.s/it.m).toFixed(1)+'%':'—';
+const gtxt=g=>g==null?'No grade yet':roundedGrade(g)+'% · '+pts(g)[1];
+const hasWi=()=>S.courses.some(k=>k.cats.some(c=>c.items.some(isWi)));
+const stat=(l,v,d)=>`<div class="card"><div class="lbl">${l}</div><div class="big">${v==null?'—':v.toFixed(2)}</div>${d!=null?`<div class="${d>=0?'up':'dn'}">${d>=0?'+':''}${d.toFixed(2)} vs now</div>`:'<div class="mu">&nbsp;</div>'}</div>`;
+const chips=a=>a.map(x=>`<span class="chip">${GOALS[x]||'All students'}</span>`).join('');
+const goalSel=()=>`<label>I want to go into <select data-act="goal" aria-label="Field">${Object.entries(GOALS).map(([k,v])=>`<option value="${k}" ${S.goal===k?'selected':''}>${v}</option>`).join('')}</select></label>`;
+const schoolEntries=()=>Object.entries(SCH).sort(([a],[b])=>a==='sb'?-1:b==='sb'?1:a==='demo'?-1:b==='demo'?1:0);
+const schoolSel=()=>`<label>School <select data-act="school" aria-label="School">${schoolEntries().map(([k,v])=>`<option value="${k}" ${S.school===k?'selected':''}>${v.n}</option>`).join('')}</select></label>`;
+function heroHtml(){const t=nowS(),L=dayList(S.day),st=k=>periodMinutes(periodTimes(k)[0])*60,en=k=>periodMinutes(periodTimes(k)[1])*60,cur=L.find(k=>t>=st(k)&&t<en(k)),nx=L.find(k=>st(k)>t);let a,b='',bar='';
+ if(cur){a='In class: '+esc(cur.n);b=`${Math.max(1,Math.ceil((en(cur)-t)/60))} min left ${cur.r?`· Room ${esc(cur.r)} `:''}· ${esc(cur.t)}`+(nx?` · Next: ${esc(nx.n)} at ${periodTimes(nx)[0]}`:'');bar=`<div class="bar" role="progressbar" aria-label="Class progress"><i style="width:${Math.max(0,Math.min(100,100*(t-st(cur))/(en(cur)-st(cur))))}%"></i></div>`}
+ else if(nx){a='Next: '+esc(nx.n);b=`In ${Math.max(1,Math.ceil((st(nx)-t)/60))} min (${periodTimes(nx)[0]}) ${nx.r?`· Room ${esc(nx.r)} `:''}· ${esc(nx.t)}`}
+ else {const date=new Date(),weekday=date.getDay()>=1&&date.getDay()<=5,schoolHours=t>=7.5*3600&&t<14.5*3600;
+ if(!S.clock&&weekday&&schoolHours){a='School day in progress';b='No class time matches the current time in your imported schedule (this may be lunch, a passing period, or a missing class time).'}
+ else {const wd=new Date().getDay(),wkend=wd===0||wd===6,o=wkend?S.day:(S.day==='A'?'B':'A'),f=dayList(o)[0];a='School’s out';b=`${wkend||wd===5?'Monday':'Tomorrow'} is ${o} day`+(f?`, first up ${esc(f.n)}${f.r?` in room ${esc(f.r)}`:''}`:'')}}
+ return`<div class="hero-now"><div class="lbl">${S.clock?'Demo clock':'Right now'}</div><div class="clk">${fmt(t).replace(/:/g,'<span class="cc">:</span>')}</div><div class="hero-a">${a}</div><div class="mu">${b}</div>${bar}</div>${dayBadge()}`}
+function greeting(){const h=new Date().getHours(),part=h<12?'Good morning':h<17?'Good afternoon':'Good evening',raw=String(S.name||'').trim(),first=(raw.includes(',')?raw.split(',')[1]:raw).trim().split(/\s+/)[0]||'';const date=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});return`<h1 class="greet">${part}${first?', '+esc(first):''}.</h1><p class="greet-sub">${date}${S.dayInfo&&S.dayInfo.d?' · '+S.dayInfo.d+' day':''}</p>`}
+/* Genesis level "CP" (college prep) reads as jargon; show it as Standard. The stored value stays CP. */
+const lvl=l=>l==='CP'?'Standard':l;
+const V={};
+V.sched=()=>{const hasLive=Array.isArray(S.schedule)&&S.schedule.length;/* Prefer Genesis's real schedule rows. If that endpoint failed, show imported course names as an explicit fallback instead of hiding every course whose A/B day is unknown. Never invent a period/time for fallback rows. */const fallbackRows=dayList(S.day).length?dayList(S.day):S.courses.filter(k=>k.d==='Unknown').slice().sort((a,b)=>String(a.n).localeCompare(String(b.n))).map(k=>({...k, fallbackOnly:true}));const rows=hasLive?dayList(S.day):fallbackRows;return `${greeting()}<div class="hero" id="hero">${heroHtml()}</div>
+<div class="row sp"><button class="btn ${S.day==='A'?'on':''}" data-act="day" data-v="A">View A day</button><button class="btn ${S.day==='B'?'on':''}" data-act="day" data-v="B">View B day</button>
+<label class="mu">Set demo time <input type="time" data-act="clock" value="${esc(S.clock)}" aria-label="Demo time"></label><button class="btn" data-act="clockoff">Use real time</button></div>
+<div class="card sp sc">${!hasLive&&rows.length?'<p class="mu">Genesis returned your classes and grades, but not the schedule details. Class names below are a fallback; periods and times are not guessed.</p>':''}<table><tr><th>Period</th><th>Time</th><th>Class</th><th>Teacher</th><th>Room</th></tr>${rows.map(k=>{const c=S.courses.find(x=>norm(x.n)===norm(k.n));const fallbackOnly=!!k.fallbackOnly;const times=(!fallbackOnly&&k.start&&k.end)?[k.start,k.end]:(fallbackOnly?['Not returned']:periodTimes(k));return `<tr><td>${esc(fallbackOnly?'Not returned':(k.periodLabel||'P'+k.p))}</td><td>${times.map(esc).join('–')}</td><td><b>${esc(k.n)}</b>${c?` <span class="chip">${esc(lvl(c.l))}</span>`:''}</td><td>${esc(k.t||'')}</td><td>${esc(k.r||'')}</td></tr>`}).join('')||'<tr><td colspan="5" class="mu">Genesis has not returned schedule details for this day yet. Use Sync now to retry.</td></tr>'}</table></div>`};
+function assignmentAverage(k,skipCi=-1,skipJi=-1){let total=0,weight=0;(k.cats||[]).forEach((c,ci)=>{const items=(c.items||[]).filter((it,ji)=>!it.h&&!(ci===skipCi&&ji===skipJi));const possible=items.reduce((a,it)=>a+(Number(it.m)||0),0);if(possible>0){total+=(Number(c.w)||0)*100*items.reduce((a,it)=>a+(Number(it.s)||0),0)/possible;weight+=Number(c.w)||0}});return weight?total/weight:null}
+function gradeDateValue(raw){const v=String(raw||'').trim();if(!v)return null;let m=v.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);if(m){const d=new Date(+m[1],+m[2]-1,+m[3]);return Number.isNaN(+d)?null:d}m=v.match(/(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?/);if(!m)return null;const mo=+m[1]-1,da=+m[2];if(mo>11||da<1||da>31)return null;if(m[3]){let y=+m[3];if(y<100)y+=2000;return new Date(y,mo,da)}/* No year (e.g. "Tue 12/15"): school years cross New Year, so a date more than 2 months ahead belongs to last year. */const now=new Date();let d=new Date(now.getFullYear(),mo,da);if(d-now>60*864e5)d=new Date(now.getFullYear()-1,mo,da);return d}
+const ATTENDANCE_RE=/\b(?:tard(?:y|ies|iness)|attendance|absences?|unexcused|truan(?:cy|t)|cut\s+class|class\s+cut|late\s+(?:arrival|to\s+class|to\s+school)|lateness|early\s+dismissal|period\s+absence)\b/i;
+function isAttendanceGrade(it,c){if(c&&/^\s*(?:attendance|tard)/i.test(String(c.n||'')))return true;if(/^\s*(?:T|TDY|ABS)\s*\d*\s*$/i.test(String(it&&it.n||'')))return true;const text=[it&&it.n,c&&c.n].map(x=>String(x||'')).join(' ');return ATTENDANCE_RE.test(text)}function newestGrades(limit=8){const all=[];let order=0;(S.courses||[]).forEach(k=>(k.cats||[]).forEach((c,ci)=>(c.items||[]).forEach((it,ji)=>{const pos=order++;if(it.h||isAttendanceGrade(it,c))return;const score=Number(it.s),possible=Number(it.m);if(!String(it.n||'').trim()||!Number.isFinite(score)||!Number.isFinite(possible)||possible<=0||score<0)return;const rawDate=String(it.due||it.date||'').trim(),parsedDate=gradeDateValue(rawDate),rawId=String(it.id||'').trim(),idValue=/^\d+$/.test(rawId)?Number(rawId):null;all.push({k,c,ci,ji,it,order:pos,date:rawDate,dateValue:parsedDate?parsedDate.getTime():null,idValue})})));/* Newest first by due date. Genesis IDs are only a tiebreaker: teachers create assignments in bulk, so IDs do not follow time. */const cmp=(x,y)=>x===null&&y===null?0:x===null?1:y===null?-1:y-x;all.sort((a,b)=>cmp(a.dateValue,b.dateValue)||cmp(a.idValue,b.idValue)||b.order-a.order);return all.slice(0,limit)}
+let recentOpen=false;document.addEventListener('toggle',e=>{if(e.target.id==='recent-grades')recentOpen=e.target.open},true);
+function recentGradesHtml(){const items=newestGrades();if(!items.length)return '<div class="card sp"><h3 style="margin-top:0">Newest grades</h3><p class="mu">No scored assignments have been imported yet. When assignment scores are available, your newest grades will appear here.</p></div>';const f=items[0],latest=f.it.n+' in '+f.k.n+', '+(100*Number(f.it.s)/Number(f.it.m)).toFixed(0)+'%';return '<details class="card sp recent" id="recent-grades"'+(recentOpen?' open':'')+'><summary><span class="recent-t">Newest grades</span><span class="recent-l">Latest: '+esc(latest)+'</span></summary><div class="detailbody sc"><p class="mu">Your 8 most recent scored assignments, newest first. Tardies and attendance records are left out. The impact is an estimate of how each score changes the assignment-based class average; the official Genesis grade is unchanged.</p><table><tr><th>Assignment</th><th>Class</th><th>Score</th><th>Est. class-average effect</th><th>Assignment due date</th></tr>'+items.map(({k,c,ci,ji,it,date})=>{const before=assignmentAverage(k,ci,ji),after=assignmentAverage(k),delta=before===null||after===null?null:after-before;return '<tr><td><b>'+esc(it.n||'Assignment')+'</b></td><td>'+esc(k.n)+'</td><td><b>'+Number(it.s)+' / '+Number(it.m)+'</b><div class="mu">'+(100*Number(it.s)/Number(it.m)).toFixed(1)+'%</div></td><td>'+(delta===null?'—':'<span class="'+(delta>0.005?'up':delta< -0.005?'dn':'mu')+'">'+(delta>0.005?'+':'')+delta.toFixed(2)+' pts</span>')+'</td><td>'+esc(date?(gradeDateValue(date)?gradeDateValue(date).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'numeric'}):date):'Date not provided')+'</td></tr>'}).join('')+'</table></div></details>'}
+/* GPA scope: one marking period, or the year so far. The year averages every graded class in every period
+   (MP1 Physics and MP2 Physics each count once), so it sits between the period GPAs. What-ifs apply to the
+   period being edited. fgCourses() is the other common method (GPA of Genesis's projected final grades), shown as a note. */
+function yearCourses(wi){const cur=S.markingPeriod||'MP1',out=[];['MP1','MP2','MP3','MP4'].forEach(mp=>(mpCourses(mp)||[]).forEach(k=>{const g=mp===cur?gradeOf(k,wi):k.g;if(g!=null&&g!=='')out.push({n:k.n,l:k.l,c:k.c,g:+g,cats:[]})}));return out}
+function fgCourses(){const seen=new Map();['MP1','MP2','MP3','MP4'].forEach(mp=>(mpCourses(mp)||[]).forEach(k=>{if(k.fg!=null&&!seen.has(norm(k.n)))seen.set(norm(k.n),{n:k.n,l:k.l,c:k.c,g:+k.fg,cats:[]})}));return[...seen.values()]}
+const gpaList=wi=>S.gpaScope==='year'?yearCourses(wi):!S.gpaScope||S.gpaScope===S.markingPeriod?S.courses:(mpCourses(S.gpaScope)||[]);
+const gpaPicker=()=>{const opts=[...['MP1','MP2','MP3','MP4'].filter(mp=>mpCourses(mp)&&mpCourses(mp).some(k=>k.g!=null&&k.g!=='')),'year'],sel=S.gpaScope&&opts.includes(S.gpaScope)?S.gpaScope:S.markingPeriod;return`<div class="row gpa-scope" role="group" aria-label="GPA for">${opts.map(o=>`<button class="mph" data-act="gpascope" data-v="${o}" aria-pressed="${o===sel}">${o==='year'?'Year (combined)':o}</button>`).join('')}</div>${sel==='year'?(()=>{const used=opts.filter(o=>o!=='year'),f=fgCourses(),fg=f.length?gpa(0,f):null;return`<p class="mu gpa-note">Averages every graded class across ${used.join(' and ')}, each period counted once.${fg?` From Genesis’s projected final grades instead: ${fg.u.toFixed(2)}${fg.w!==fg.u?` unweighted, ${fg.w.toFixed(2)} weighted`:''}.`:''}</p>`})():''}`};
+const gbox=()=>{const scope=S.gpaScope==='year'?'year':(S.gpaScope||S.markingPeriod||''),live=scope==='year'||scope===S.markingPeriod,a=gpa(0,gpaList(0)),b=gpa(1,gpaList(1)),any=live&&hasWi(),tag=scope==='year'?' (year)':scope?' ('+scope+')':'';/* Only standard classes: weighted equals unweighted, so show one GPA instead of two identical ones. */const weighted=gpaList(0).some(k=>(S.w[k.l]||0)>0);if(!weighted)return`${stat('GPA'+tag,a.u)}${stat('GPA with what-ifs',any?b.u:null,any?b.u-a.u:null)}`;return`${stat('Unweighted GPA'+tag,a.u)}${stat('Weighted GPA'+tag,a.w)}${stat('With what-ifs (unweighted)',any?b.u:null,any?b.u-a.u:null)}${stat('With what-ifs (weighted)',any?b.w:null,any?b.w-a.w:null)}`};
+/* Inside a class: one button per marking period that has this class, with its grade; switching keeps the class open. */
+function detailPeriods(k){const per=['MP1','MP2','MP3','MP4'].map(mp=>[mp,(mpCourses(mp)||[]).find(x=>norm(x.n)===norm(k.n))]).filter(([,x])=>x);if(per.length<2)return'';return`<div class="row gpa-scope" role="group" aria-label="Marking period">${per.map(([mp,x])=>{const g=mp===S.markingPeriod?gradeOf(x,0):x.g;return`<button class="mph" data-act="detailmp" data-v="${mp}" aria-pressed="${mp===S.markingPeriod}">${mp}${g!=null&&g!==''?' · '+roundedGrade(g)+'%':''}</button>`}).join('')}</div>`}
+function detail(){const i=S.open,k=S.courses[i],opts=k.cats.map((c,ci)=>`<option value="${ci}">${esc(c.n)}</option>`).join('');
+return`<button class="btn" data-act="back">← All classes</button><h2>${esc(k.n)}</h2><div class="mu">${esc(k.t)} · Room ${esc(k.r)} · ${esc(lvl(k.l))}</div>${detailPeriods(k)}
+<div class="g4"><div class="card"><div class="lbl">Grade with what-ifs</div><div class="big" id="cg">${gtxt(gradeOf(k,1))}</div></div><div class="card"><div class="lbl">Actual grade</div><div class="big" id="ca">${gtxt(gradeOf(k,0))}</div></div></div>
+<h3>Category weights</h3><div class="card"><div class="row">${k.cats.map((c,ci)=>`<label>${esc(c.n)} <input type="number" min="0" max="100" value="${c.w}" data-f="cw" data-i="${i}" data-c="${ci}" aria-label="${esc(c.n)} weight"> %</label>`).join('')}</div>
+<div class="row sp"><span class="mu" id="ws">Total ${k.cats.reduce((a,c)=>a+ +c.w,0)}%</span><button class="btn" data-act="rw">Reset to Genesis weights (${k.cats.map(c=>c.gw).join('/')})</button></div></div>
+<h3>Assignments & tests</h3><p class="mu">Enter each score and the points possible. Upcoming tests can be added as what-if scores to see what you need.</p>${!k.cats.some(c=>c.items.length)?'<p class="mu">Genesis returned the class average but no individual assignment scores for this class. This usually means the assignment-detail link was not exposed in the gradebook response; you can add scores below.</p>':''}${k.cats.map((c,ci)=>`<div class="card sc sp"><div class="lbl">${esc(c.n)} · ${c.w}%</div><table>${c.items.map((it,j)=>`<tr><td>${esc(it.n)}${it.due?' <span class="mu">· '+esc(it.due)+'</span>':''}${it.h?' <span class="chip w">what-if</span>':edited(it)?' <span class="chip w">edited · was '+it.os+'/'+it.om+'</span>':''}</td><td><input type="number" value="${it.s}" data-f="is" data-i="${i}" data-c="${ci}" data-j="${j}" aria-label="Score"></td><td>/ <input type="number" value="${it.m}" data-f="im" data-i="${i}" data-c="${ci}" data-j="${j}" aria-label="Out of"></td><td class="pct">${pctTxt(it)}</td><td><label class="t"><input type="checkbox" data-f="ih" data-i="${i}" data-c="${ci}" data-j="${j}" ${it.h?'checked':''}> what-if</label></td><td><button class="btn" data-act="deli" data-i="${i}" data-c="${ci}" data-j="${j}">Delete</button></td></tr>`).join('')||'<tr><td class="mu">No assignments yet.</td></tr>'}</table></div>`).join('')}
+<h3>Class target & progress</h3><div class="card"><div class="row">Target grade <input id="ktarget" type="number" min="0" max="100" value="${k.target??90}" aria-label="Target grade percent"> % <button class="btn p" data-act="settarget">Save target</button></div><p class="mu">Pathwise compares your current grade with this target. Course eligibility cutoffs vary by school, so use the percentage your counselor or course guide gives you.</p><div id="targetstatus" class="sp"></div></div><h3>Add an assignment or upcoming test</h3><div class="card"><div class="row"><select id="ac" aria-label="Category">${opts}</select><input id="an" placeholder="Test / assignment name" aria-label="Name"><input id="as" type="number" placeholder="Score / what-if" aria-label="Score"><span>/</span><input id="am" type="number" value="100" aria-label="Points possible"><input id="adue" type="date" aria-label="Test date"><label class="t"><input type="checkbox" id="ah" checked> what-if</label><button class="btn p" data-act="addi">Add</button></div></div>
+<h3>What do I need?</h3><div class="card"><div class="row">I want <input id="ct" type="number" value="90" aria-label="Target grade"> % with one more <select id="cc" aria-label="Category">${opts}</select> worth <input id="cm" type="number" value="100" aria-label="Points"> pts</div><p class="big" style="font-size:20px" id="cr"></p></div>`}
+const MPS=['MP1','MP2','MP3','MP4'];
+const mpCourses=mp=>mp===S.markingPeriod?S.courses:(S.markingPeriods&&S.markingPeriods[mp])||null;
+function mpTable(){/* One row per class, MP1–MP4 side by side. The selected period is live (what-ifs); the others show their Genesis grade. */
+const cur=S.markingPeriod||'MP1',rows=new Map();MPS.forEach(mp=>(mpCourses(mp)||[]).forEach(k=>{const key=norm(k.n);if(!rows.has(key))rows.set(key,{k,by:{}});rows.get(key).by[mp]=k}));
+const order=[...rows.values()].sort((x,y)=>(x.by[cur]?0:1)-(y.by[cur]?0:1)||String(x.k.n).localeCompare(String(y.k.n)));
+const val=(mp,k)=>{if(!k)return null;const g=mp===cur?gradeOf(k,1):(k.g==null||k.g===''?gradeOf(k,0):+k.g);return g==null?null:roundedGrade(g)};
+const cell=(mp,k)=>{if(!k)return`<td class="mpc na">—</td>`;const g=val(mp,k);return`<td class="mpc${mp===cur?' on':''}">${g==null?'<span class="mu">No grade</span>':`<b>${g}</b><span class="lt">${pts(g)[1]}</span>`}</td>`};
+const head=mp=>{const has=!!mpCourses(mp);return`<th class="mpc${mp===cur?' on':''}">${has?`<button class="mph" data-act="mp" data-v="${mp}" aria-pressed="${mp===cur}">${mp}${mp===S.currentMp&&mp!==cur?' <i>now</i>':''}</button>`:`<span class="mu">${mp}</span>`}</th>`};
+return`<div class="card sc mpt"><table><tr><th>Class</th>${MPS.map(head).join('')}<th class="mpc">Year</th><th>Target</th></tr>${order.map(({k,by})=>{const own=by[cur],i=own?S.courses.indexOf(own):-1,gs=MPS.map(mp=>val(mp,by[mp])).filter(x=>x!=null),fg=MPS.map(mp=>by[mp]&&by[mp].fg).find(x=>x!=null),yr=fg!=null?Math.round(+fg):gs.length?Math.round(gs.reduce((a,x)=>a+x,0)/gs.length):null,g=own?val(cur,own):null,tg=+((own||k).target??90),behind=g!=null&&g<tg;
+return`<tr><td>${i>=0?`<button class="lk" data-act="open" data-v="${i}">${esc(k.n)}</button>`:esc(k.n)}<div class="mu">${esc(lvl(k.l))}${k.t?' · '+esc(k.t):''}</div></td>${MPS.map(mp=>cell(mp,by[mp])).join('')}<td class="mpc yr">${yr==null?'—':`<b>${yr}</b><span class="lt">${pts(yr)[1]}</span>`}</td><td>${own?`<span class="chip ${behind?'w':''}">${g==null?'No grade yet':behind?'Below '+tg+'%':'On track'}</span>${own.cats.some(c=>c.items.some(isWi))?' <span class="chip w">what-if</span>':''}`:''}</td></tr>`}).join('')}</table></div>
+<p class="mu">Click a period to make it the one you edit and the one your GPA uses; click a class to see its assignments and try what-ifs. Year is Genesis’s projected final grade when it has one, otherwise the average of the periods shown.</p>`}
+V.grades=()=>S.open!=null?detail():`<h2>Grades</h2>${recentGradesHtml()}${gpaPicker()}<div class="g4">${gbox()}</div>${mpTable()}
+<p class="mu">Weighting: AP +${S.w.AP}, Honors +${S.w.Honors}, standard classes +0. Change it in Settings.</p>`;
+V.notes=()=>{const n=S.notes,hw=n.hw.map((h,i)=>({h,i})).sort((a,b)=>(a.h.d||'9').localeCompare(b.h.d||'9'));
+return`<h2>Notes</h2><div class="grid"><div class="card"><div class="lbl">My goals</div><textarea data-f="ng" aria-label="Goals" placeholder="What do you want this year? After high school?">${esc(n.goals)}</textarea></div><div class="card"><div class="lbl">Quick notes</div><textarea data-f="nf" aria-label="Notes">${esc(n.free)}</textarea></div></div>
+<h3>Homework</h3><div class="card"><div class="row"><input id="hwt" placeholder="What’s due?" aria-label="Homework"><select id="hwc" aria-label="Class">${S.courses.map(k=>`<option>${esc(k.n)}</option>`).join('')}</select><input id="hwd" type="date" aria-label="Due date"><button class="btn p" data-act="addhw">Add</button></div>
+<table class="sp">${hw.map(({h,i})=>`<tr><td><label class="t"><input type="checkbox" data-f="hd" data-i="${i}" ${h.done?'checked':''}> <span class="${h.done?'dn2':''}">${esc(h.t)}</span></label></td><td class="mu">${esc(h.c)}</td><td class="mu">${esc(h.d||'')}</td><td><button class="btn" data-act="delhw" data-i="${i}">Delete</button></td></tr>`).join('')||'<tr><td class="mu">Nothing due. Nice.</td></tr>'}</table></div>
+<h3>Clubs I want to join</h3><div class="card">${n.join.length?n.join.map(c=>`<div class="row" style="justify-content:space-between"><b>${esc(c)}</b><button class="btn" data-act="join" data-v="${esc(c)}">Remove</button></div>`).join(''):'<span class="mu">Nothing yet. Tap “Want to join” on the Clubs tab.</span>'}</div>`};
+function recs(){const have=[...S.done,...S.courses.map(k=>k.n)].map(x=>x.toLowerCase()),nx=(+S.grade||10)+1,g=gpa(0).u,tg=COL.filter(c=>S.targets.includes(c.n)),has=p=>have.some(h=>h.includes(p.toLowerCase())),out=[],later=[];
+[...CAT.filter(c=>c.t.includes(S.goal)),...(S.school==='sb'?SBCAT:[]).filter(c=>c.t.includes(S.goal)),...(S.schoolCourses||[]).map(c=>({n:c.n,l:c.l,g:c.g,pre:c.pre?[c.pre]:[],t:[S.goal],min:c.min,custom:1}))].filter(c=>!have.includes(c.n.toLowerCase())).forEach(c=>{const miss=c.any?(c.pre.length&&!c.pre.some(has)?c.pre.slice(0,2):[]):c.pre.filter(p=>!has(p)),why=['Core path for '+GOALS[S.goal]],warn=[],hit=tg.filter(x=>x.s.includes(S.goal));let sc=5+(c.l==='AP'?(g>=3.5?1.5:.3):c.l==='Honors'?1:0)+hit.length*.5;
+if(hit.length)why.push('Fits what '+hit.map(x=>x.n).slice(0,2).join(' & ')+' look for');if(c.pre.length&&!miss.length)why.push('You have the prerequisite ('+c.pre.join(', ')+')');if(c.min!=null)why.push('School-listed target: '+c.min+'%');if(c.l==='AP'&&g<3)warn.push('Heavy load at your GPA. Consider Honors first.');
+(miss.length||c.g>nx?later:out).push({c,sc,why,warn,miss})});out.sort((a,b)=>b.sc-a.sc);return{out,later}}
+V.plan=()=>{const r=recs(),card=o=>`<div class="card"><span class="chip">${esc(lvl(o.c.l))}</span><span class="chip">Grade ${o.c.g}+</span>${o.c.min!=null?`<span class="chip">Target ${o.c.min}%</span>`:''}<div class="big" style="font-size:21px">${esc(o.c.n)}</div><p class="mu">${o.why.map(esc).join('. ')}.</p>${o.c.req?`<p class="mu">School prerequisite: ${esc(o.c.req)}. Check your grade in the prior class.</p>`:''}${o.warn.map(w=>`<span class="chip w">${esc(w)}</span>`).join('')}${o.miss.length?`<span class="chip w">Needs: ${o.miss.map(esc).join(', ')}</span>`:''}</div>`;
+return`<h2>Course planner</h2><p class="mu">Ranks next year’s classes using your history, GPA and target colleges.</p><div class="row">${goalSel()}<span class="mu">Targets: ${S.targets.length?S.targets.map(esc).join(', '):'none yet'}</span></div>
+<h3>Take next year (grade ${S.grade+1})</h3><div class="grid">${r.out.map(card).join('')||'<p class="mu">Nothing ready yet.</p>'}</div><h3>Plan ahead</h3><div class="grid">${r.later.map(card).join('')||'<p class="mu">Nothing to plan ahead for.</p>'}</div>`};
+function colList(){const gp=gpa(S.cw).u,q=(S.q||'').toLowerCase(),all=[...COL,...NICHE_COLLEGES,...(S.customColleges||[])],rows=all.filter(c=>(S.st==='All'||c.st===S.st)&&c.n.toLowerCase().includes(q)).map(c=>{const d=gp-c.a;return{c,k:d>=.2?'Good chances':d>=-.15?'Targets':'Reaches',fit:c.s.includes(S.goal)}}).sort((a,b)=>b.fit-a.fit||b.c.a-a.c.a);
+return['Good chances','Targets','Reaches'].map(k=>{const l=rows.filter(r=>r.k===k);return`<h3>${k} (${l.length})</h3><div class="grid">${l.map(r=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(r.c.n)}</b><span class="mu">${esc(r.c.st||'Custom')}</span></div><div class="mu">${r.c.a?'Typical admitted GPA about '+r.c.a.toFixed(1):'Added by you'} · Status: ${esc((S.collegeStatus||{})[r.c.n]||'Researching')}</div><div class="sp">${r.fit?`<span class="chip">Strong for ${GOALS[S.goal]}</span>`:''}</div><div class="row"><button class="btn ${S.targets.includes(r.c.n)?'on':''}" data-act="tgt" data-v="${esc(r.c.n)}">${S.targets.includes(r.c.n)?'On my list ✓':'Add to my list'}</button><a class="btn" target="_blank" rel="noopener" href="https://duckduckgo.com/?q=${encodeURIComponent(r.c.n+' official admissions')}" style="text-decoration:none">Search web</a></div><p><label>Status <select data-act="collegeStatus" data-v="${esc(r.c.n)}">${['Researching','Planning to apply','Applied','Waitlisted','Rejected','Accepted'].map(x=>`<option ${((S.collegeStatus||{})[r.c.n]||'Researching')===x?'selected':''}>${x}</option>`).join('')}</select></label></p></div>`).join('')||'<p class="mu">None.</p>'}</div>`}).join('')}
+V.col=()=>`<h2>Colleges</h2><p class="mu">Search the catalog, add niche colleges, or open a live web search. GPA estimates are rough samples, not admissions predictions.</p>
+<div class="row">${goalSel()}<input id="cq" data-f="q" value="${esc(S.q)}" placeholder="Search colleges" aria-label="Search"><select data-act="st" aria-label="State">${['All',...new Set([...COL,...NICHE_COLLEGES,...(S.customColleges||[])].map(c=>c.st||'Custom'))].sort().map(s=>`<option ${S.st===s?'selected':''}>${s}</option>`).join('')}</select><label class="t"><input type="checkbox" data-act="cw" ${S.cw?'checked':''}> Use what-if grades</label></div><h3>Add a college</h3><div class="row"><input id="newCollege" placeholder="College or university name" aria-label="College name"><input id="newCollegeState" placeholder="State (optional)" aria-label="State"><button class="btn p" data-act="addcollege">Add college</button><a class="btn" href="https://duckduckgo.com/?q=colleges+and+universities+search" target="_blank" rel="noopener" style="text-decoration:none">Search the web</a></div><div id="cl">${colList()}</div>`;
+V.clubs=()=>{
+ const all=[...SCH[S.school].c,...(S.myClubs||[]).map(x=>({n:typeof x==='string'?x:x.n,t:(x&&x.t)||['all'],d:'Added by you'}))]
+  .map(c=>({...c,match:Array.isArray(c.t)&&c.t.includes(S.goal)}))
+  .sort((a,b)=>Number(b.match)-Number(a.match)||a.n.localeCompare(b.n));
+ const matched=all.filter(c=>c.match).length;
+ const cards=all.map(c=>{
+  const status=(S.clubStatus||{})[c.n]||'Interested';
+  const statusOptions=['Interested','Planning to join','Joined','Didn’t make it','Not interested'].map(x=>'<option '+(status===x?'selected':'')+'>'+x+'</option>').join('');
+  const matchBadge=c.match?'<span class="chip">Matches your goal</span>':'';
+  const joinButton='<button class="btn '+(S.notes.join.includes(c.n)?'on':'')+'" data-act="join" data-v="'+esc(c.n)+'">'+(S.notes.join.includes(c.n)?'On my list ✓':'Add to my list')+'</button>';
+  return '<div class="card"><b>'+esc(c.n)+'</b>'+matchBadge+'<p class="mu">'+esc(c.d)+'</p>'+chips(c.t)+'<p><label>My status <select data-act="clubStatus" data-v="'+esc(c.n)+'">'+statusOptions+'</select></label></p><div>'+joinButton+'</div></div>';
+ }).join('');
+ return '<h2>Clubs at your school</h2><p class="mu">Clubs are prioritized by how closely they match your selected career goal. Check the school Activities page or contact advisors for current meeting dates and requirements.</p><div class="row">'+schoolSel()+goalSel()+'</div><p class="mu sp">'+matched+' club'+(matched===1?'':'s')+' matched to <b>'+esc(GOALS[S.goal]||'your goal')+'</b> and shown first.</p><div class="grid sp">'+(cards||'<p class="mu">No clubs yet. Add some below.</p>')+'</div><h3>Add a club your school has</h3><div class="row"><input id="ncn" placeholder="Club name" aria-label="Club name"><button class="btn p" data-act="addclub">Add</button></div>';
+};
+V.myplan=()=>{const targetRows=[...(S.targets||[])].map(n=>({n,status:(S.collegeStatus||{})[n]||'Researching'})),clubRows=[...(S.notes.join||[])].map(n=>({n,status:(S.clubStatus||{})[n]||'Interested'})),events=S.personalEvents||[];
+return`<h2>My plans</h2><p class="mu">Keep your college list, club plans, and activities outside school together. These entries are saved in this browser.</p><div class="grid"><div class="card"><h3>College list</h3>${targetRows.map(c=>`<div class="row" style="justify-content:space-between"><b>${esc(c.n)}</b><span class="mu">${esc(c.status)}</span></div>`).join('')||'<p class="mu">Add colleges from the Colleges tab.</p>'}</div><div class="card"><h3>Club plans</h3>${clubRows.map(c=>`<div class="row" style="justify-content:space-between"><b>${esc(c.n)}</b><span class="mu">${esc(c.status)}</span></div>`).join('')||'<p class="mu">Add clubs from the Clubs tab.</p>'}</div></div><h3>Outside-school schedule tracker</h3><p class="mu">Track sports, work shifts, volunteering, appointments, practices, events, deadlines, or personal reminders.</p><div class="card"><div class="row"><input id="eventTitle" placeholder="Activity or reminder" aria-label="Activity or reminder"><input id="eventDate" type="date" aria-label="Date"><input id="eventTime" type="time" aria-label="Time"><input id="eventPlace" placeholder="Location (optional)" aria-label="Location"><button class="btn p" data-act="addevent">Add</button></div><table class="sp"><tr><th>Done</th><th>Activity</th><th>Date</th><th>Time</th><th>Location</th><th></th></tr>${events.map((e,i)=>`<tr><td><input type="checkbox" data-act="eventDone" data-i="${i}" ${e.done?'checked':''} aria-label="Mark done"></td><td>${esc(e.title)}</td><td>${esc(e.date||'')}</td><td>${esc(e.time||'')}</td><td>${esc(e.place||'')}</td><td><button class="btn" data-act="delevent" data-i="${i}">Delete</button></td></tr>`).join('')||'<tr><td colspan="6" class="mu">Nothing planned yet. Add your first activity above.</td></tr>'}</table></div>`};
+V.opps=()=>{const l=OPP.filter(o=>o.t.includes(S.goal)||o.t.includes('all')).sort((a,b)=>a.g-b.g);return`<h2>Internships, scholarships & competitions</h2><div class="row">${goalSel()}</div><p class="mu">Select an opportunity to open its official information page. Use the official site to check eligibility, deadlines, and application or sign-up steps; listings can change.</p><div class="grid">${l.map(o=>`<div class="card"><span class="chip">${esc(o.k)}</span><span class="chip ${S.grade>=o.g?'':'w'}">${S.grade>=o.g?'Check eligibility for your grade':'Usually grade '+o.g+'+'}</span><div class="big" style="font-size:21px;margin-top:10px"><a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none">${esc(o.n)} ↗</a></div><p class="mu">${esc(o.d)}</p><a class="btn p" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none">More info & apply / sign up ↗</a></div>`).join('')}</div>`};
+V.set=()=>`<h2>Settings</h2><div class="grid">
+<div class="card accent-settings"><div class="lbl">Accent color</div><p class="mu">Personalize Pathwise with any color you like. This is saved on this device.</p><div class="accent-picker-row"><input type="color" id="accent-color-picker" value="${esc(localStorage.getItem('pathwise:accent')||defaultAccent())}" aria-label="Choose accent color"><input type="text" id="accent-color-hex" value="${esc(localStorage.getItem('pathwise:accent')||defaultAccent())}" maxlength="7" spellcheck="false" aria-label="Accent color hex code" placeholder="#0F6B4F"><button type="button" class="btn" data-act="accent-reset">Reset</button></div><div class="accent-swatches" aria-label="Preset accent colors">${['#58D6A4','#2563EB','#7C3AED','#DB2777','#EA580C','#CA8A04','#0891B2','#DC2626','#475569','#111827'].map(c=>`<button type="button" class="accent-swatch" data-act="accent-preset" data-color="${c}" aria-label="Use accent color ${c}" title="${c}" style="--swatch:${c}"></button>`).join('')}</div><p class="mu" id="accent-preview-label">Your accent updates live across buttons, highlights, and the Pathwise logo.</p></div>
+<div class="card"><div class="lbl">You</div><p><input data-f="name" value="${esc(S.name)}" aria-label="Name"></p><p><label>Grade <select data-act="grade"><option value="0" ${!S.grade?'selected':''}>Not detected</option>${[9,10,11,12].map(n=>`<option value="${n}" ${S.grade===n?'selected':''}>${n}</option>`).join('')}</select></label></p><p>${schoolSel()}</p><p>${goalSel()}</p></div>
+<div class="card"><div class="lbl">GPA weighting</div><p>AP +<input type="number" step=".1" value="${S.w.AP}" data-f="wt" data-l="AP" aria-label="AP bonus"> Honors +<input type="number" step=".1" value="${S.w.Honors}" data-f="wt" data-l="Honors" aria-label="Honors bonus"></p></div>
+<div class="card"><div class="lbl">Show these sections</div>${TABS.map(t=>`<label class="t"><input type="checkbox" data-act="show" data-k="${t[0]}" ${S.show[t[0]]!==0?'checked':''}> ${t[1]}</label>`).join('')}</div></div>
+<details class="card sp"><summary>Advanced settings and data tools</summary><div class="detailbody">
+<h3>School course catalog</h3><div class="card"><p class="mu">Add courses actually offered by your school, including the prerequisite and the minimum grade you need. These entries feed the course planner; they are not guessed from a generic school profile.</p><div class="row"><input id="scn" placeholder="Course name" aria-label="Course name"><select id="scl" aria-label="Course level"><option value="CP">Standard</option><option>Honors</option><option>AP</option></select><input id="scg" type="number" min="9" max="12" value="11" aria-label="Grade offered"><input id="scp" placeholder="Prerequisite (optional)" aria-label="Prerequisite"><input id="scmin" type="number" min="0" max="100" value="85" aria-label="Minimum grade"><button class="btn p" data-act="addschoolcourse">Add course</button></div><div class="sp">${(S.schoolCourses||[]).map((c,i)=>`<div class="row"><b>${esc(c.n)}</b><span class="mu">${esc(lvl(c.l))} · Grade ${c.g} · target ${c.min}%${c.pre?' · Prereq: '+esc(c.pre):''}</span><button class="btn" data-act="delschoolcourse" data-i="${i}">Delete</button></div>`).join('')||'<p class="mu">No school-specific courses added yet.</p>'}</div></div><h3>Grab grades from Genesis (no install)</h3><div class="card"><p>Works on school computers. Make a new browser bookmark, paste the text below as its URL, open your Genesis grades page, click the bookmark, then paste the result into Import below. It reads the page you are already signed in to and never touches your password. Untested against South Brunswick’s Genesis, so check the imported classes.</p><textarea readonly aria-label="Bookmark code" style="min-height:90px" onclick="this.select()">${esc(BM)}</textarea></div><h3>Import your Genesis data</h3><div class="card"><p>A connector on your own device can sign in to Genesis and save your classes as JSON. Paste it here. Format: <code>{"name","grade","courses":[{"n","l":"AP|Honors|CP","p":1,"d":"A|B|AB","r","t","g":95,"c":1,"cats":[{"n":"Tests","w":50,"items":[{"n","s","m"}]}]}]}</code></p>
+<textarea id="imp" aria-label="Import JSON" placeholder="Paste JSON here"></textarea><div class="row sp"><button class="btn p" data-act="apply">Import</button><button class="btn" data-act="exp">Export current</button><button class="btn" data-act="reset">Reset to demo</button><button class="btn" data-act="logout">Sign out</button><span id="msg" class="mu"></span></div></div></div></details>`;
+const LOGIN=()=>`<div class="pw-auth-stage"><div class="pw-ladder" id="pw-ladder"><div class="pw-ladder-fallback" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M6 28c8 0 7-15 14-15s5 10 14 10" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="33" cy="10" r="3.4" fill="currentColor"/></svg></div><div class="pw-ladder-copy"><h1>Pathwise</h1><p>Your schedule, grades and next steps, one rung at a time.</p></div></div><div class="pw-auth-card"><div class="card"><h2>Sign in with Genesis</h2><p class="mu">Choose your school and use your Genesis student login. Pathwise pulls in your schedule and grades from there.</p>
+<p><select id="gs" aria-label="School" style="width:100%">${schoolEntries().map(([k,v])=>`<option value="${k}" ${k==='sb'?'selected':''}>${v.n}</option>`).join('')}</select></p><p><input id="gu" placeholder="Genesis email or username" autocomplete="username" aria-label="Username" style="width:100%"></p><p><input id="gp" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password" style="width:100%"></p>
+<form id="genesis-login-form" class="row"><button class="btn p" type="submit" data-act="login">Sign in</button><button class="btn" type="button" data-act="demo">Use the demo student</button></form>
+<p class="mu sp">Your password is sent over HTTPS to Pathwise only to sign in to Genesis. It stays in this tab’s memory and is never saved. Only sign in on a Pathwise site you trust.</p></div></div></div>`;
+let loginScene=null;
+const dropLoginScene=()=>{if(loginScene){loginScene.then(h=>h&&h.destroy());loginScene=null}};
+const mountLoginScene=()=>{dropLoginScene();const el=document.getElementById('pw-ladder');if(el)loginScene=import('/ladder.js').then(m=>m.mountLadder(el,{dark:document.documentElement.dataset.theme==='dark'})).catch(()=>null)};
+function render(){autoSelectTodayDay();const touring=!!document.getElementById('pw-tour-shade'),vis=(touring?TABS:TABS.filter(t=>S.show[t[0]]!==0)).concat([['set','Settings']]);if(!vis.some(t=>t[0]===TAB))TAB=vis[0][0];
+$('#so').hidden=!S.auth;window.pathwiseSyncUI&&window.pathwiseSyncUI();$('#nav').hidden=!S.auth;$('#topnav').hidden=!S.auth;$('.content-wrap').classList.toggle('signed-out',!S.auth);$('#who').textContent=S.auth?S.name+' ':'';$('#demo').style.display=S.auth&&S.demo?'':'none';const ab=document.getElementById('alerts-toggle');if(ab)ab.textContent=localStorage.getItem('pathwise:alerts')==='1'?'Grade alerts enabled':'Enable grade alerts';
+if(!S.auth){$('#nav').innerHTML='';$('#main').innerHTML=LOGIN();mountLoginScene();return}dropLoginScene();
+const primary=PRIMARY.filter(t=>S.show[t[0]]!==0), extras=MORE_TABS.filter(t=>t[0]==='set'||S.show[t[0]]!==0);$('#topnav').innerHTML=primary.map(t=>`<button class="${t[0]===TAB?'on':''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('');$('#nav').innerHTML=`<div class="nav-caption">Explore</div>`+extras.map(t=>`<button title="${t[1]}" aria-label="${t[1]}" class="${t[0]===TAB?'on':''}" data-act="tab" data-v="${t[0]}"><span class="nav-icon" aria-hidden="true">${NAV_ICONS[t[0]]||'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>'}</span><span class="nav-label">${t[1]}</span></button>`).join('');$('#main').innerHTML=V[TAB]();if(S.open!=null&&TAB==='grades'){calc();const k=S.courses[S.open],el=$('#targetstatus');if(el){const g=gradeOf(k,1),tg=+(k.target??90);el.innerHTML=g==null?'<span class="chip">No grade yet</span> Genesis has no grade for this class in this marking period yet.':`<span class="chip ${g<tg?'w':''}">${g<tg?'Behind target':'On track'}</span> Current ${g.toFixed(1)}% · Target ${tg}%${g<tg?` · Need to recover ${(tg-g).toFixed(1)} percentage points`:''}`}}}
+function calc(){const k=S.courses[S.open];if(!k||!$('#cr'))return;const t=+$('#ct').value,c=+$('#cc').value,m=+$('#cm').value||100;
+const g=x=>{const cp=structuredClone(k);cp.cats[c].items.push({s:x,m,h:0});return gradeOf(cp,1)},g0=g(0),g1=g(m);
+$('#cr').textContent=g1-g0<1e-9?'Add some assignments first.':(x=>x>m?`Even a perfect ${m}/${m} only gets you ${g1.toFixed(1)}%.`:x<=0?'You already clear that. Any score works.':`You need ${Math.ceil(x)} / ${m} (${(100*x/m).toFixed(0)}%).`)(m*(t-g0)/(g1-g0))}
+function updG(){const k=S.courses[S.open];if(!k||!$('#cg'))return;$('#cg').textContent=gtxt(gradeOf(k,1));$('#ca').textContent=gtxt(gradeOf(k,0));$('#ws').textContent='Total '+k.cats.reduce((a,c)=>a+ +c.w,0)+'%';calc()}
+function act(el){const a=el.dataset.act,d=el.dataset,v=el.tagName==='BUTTON'?d.v:el.value;
+switch(a){
+case'tab':if(v){TAB=v;}break;case'detailmp':{const name=(S.courses[S.open]||{}).n;if(S.markingPeriods&&S.markingPeriods[v]&&v!==S.markingPeriod){S.markingPeriods[S.markingPeriod]=structuredClone(S.courses);S.markingPeriod=v;S.courses=structuredClone(S.markingPeriods[v]);const i=S.courses.findIndex(x=>norm(x.n)===norm(name));S.open=i>=0?i:null}break}case'gpascope':S.gpaScope=v;break;case'mp':if(S.markingPeriods&&S.markingPeriods[v]){S.markingPeriods[S.markingPeriod]=structuredClone(S.courses);S.markingPeriod=v;S.courses=structuredClone(S.markingPeriods[v]);S.open=null;}break;case'day':S.day=v;S.dayManual=d.auto?0:1;break;case'clock':S.clock=v;S.clockAt=Date.now();break;case'clockoff':S.clock='';break;
+case'goal':S.goal=v;break;case'grade':S.grade=+v;break;case'school':S.school=v;break;case'st':S.st=v;break;
+case'cw':S.cw=el.checked?1:0;break;case'show':S.show[d.k]=el.checked?1:0;break;
+case'tgt':{const i=S.targets.indexOf(v);i<0?S.targets.push(v):S.targets.splice(i,1);break}
+case'collegeStatus':S.collegeStatus=S.collegeStatus||{};S.collegeStatus[d.v]=el.value;break;
+case'clubStatus':S.clubStatus=S.clubStatus||{};S.clubStatus[d.v]=el.value;break;
+case'addcollege':{const n=($('#newCollege')||{}).value?.trim();if(!n)return;S.customColleges=S.customColleges||[];if(![...COL,...NICHE_COLLEGES,...S.customColleges].some(c=>norm(c.n)===norm(n)))S.customColleges.push({n,st:(($('#newCollegeState')||{}).value||'Custom').trim(),a:0,s:[S.goal],custom:1});S.targets=S.targets||[];if(!S.targets.includes(n))S.targets.push(n);break}
+case'addevent':{const title=($('#eventTitle')||{}).value?.trim();if(!title)return;S.personalEvents=S.personalEvents||[];S.personalEvents.push({title,date:($('#eventDate')||{}).value||'',time:($('#eventTime')||{}).value||'',place:(($('#eventPlace')||{}).value||'').trim(),done:0});break}
+case'delevent':(S.personalEvents||[]).splice(+d.i,1);break;
+case'eventDone':if(S.personalEvents[+d.i])S.personalEvents[+d.i].done=el.checked?1:0;break
+case'open':S.open=+v;break;case'back':S.open=null;break;
+case'deli':S.courses[d.i].cats[d.c].items.splice(+d.j,1);break;
+case'rw':S.courses[S.open].cats.forEach(c=>c.w=c.gw);break;case'settarget':{const z=+($('#ktarget')||{}).value;if(Number.isFinite(z)&&z>=0&&z<=100)S.courses[S.open].target=z;break}
+case'addi':{const s=$('#as').value;if(s==='')return;S.courses[S.open].cats[+$('#ac').value].items.push({n:$('#an').value.trim()||'Assignment',s:+s,m:+$('#am').value||100,due:($('#adue')||{}).value||'',h:$('#ah').checked?1:0});break}
+case'addhw':{const t=$('#hwt').value.trim();if(!t)return;S.notes.hw.push({t,c:$('#hwc').value,d:$('#hwd').value,done:0});break}
+case'delhw':S.notes.hw.splice(+d.i,1);break;
+case'join':{const j=S.notes.join,i=j.indexOf(v);i<0?j.push(v):j.splice(i,1);break}
+case'addclub':{const n=$('#ncn').value.trim();if(!n)return;S.myClubs.push(n);break}case'addschoolcourse':{const n=$('#scn').value.trim();if(!n)return;S.schoolCourses=S.schoolCourses||[];S.schoolCourses.push({n,l:$('#scl').value,g:+$('#scg').value||11,pre:$('#scp').value.trim(),min:Math.max(0,Math.min(100,+$('#scmin').value||85))});break}case'delschoolcourse':(S.schoolCourses||[]).splice(+d.i,1);break
+case'login':case'demo':if(a==='demo'){const fresh=DEMO();fresh.auth=1;S=fresh;TAB='sched'}else{if($('#gs'))S.school=$('#gs').value;S.auth=1}if($('#gp'))$('#gp').value='';break;
+case'logout':S.auth=0;break;
+case'reset':{const k=DEMO();k.auth=1;S=k;TAB='sched';break}
+case'exp':$('#imp').value=JSON.stringify({name:S.name,grade:S.grade,school:S.school,done:S.done,schoolCourses:S.schoolCourses||[],courses:S.courses},null,1);return;
+case'apply':try{const j=JSON.parse($('#imp').value);if(!Array.isArray(j.courses)||!j.courses.length)throw 0;
+S.courses=j.courses.map(k=>({n:String(k.n||'Class'),l:['AP','Honors','CP'].includes(k.l)?k.l:'CP',p:Math.min(6,Math.max(1,+k.p||1)),d:['A','B','AB','Unknown'].includes(k.d)?k.d:'Unknown',r:String(k.r||''),t:String(k.t||''),start:String(k.start||''),end:String(k.end||''),periodLabel:String(k.periodLabel||''),g:+k.g||0,c:+k.c||1,target:Number.isFinite(+k.target)?+k.target:90,cats:Array.isArray(k.cats)&&k.cats.length?k.cats.map(c=>({n:String(c.n),w:+c.w||0,gw:+(c.gw??c.w)||0,items:(c.items||[]).map(i=>({n:String(i.n||'Item'),s:+i.s||0,m:+i.m||100,due:String(i.due||i.date||''),h:+i.h?1:0}))})):defCats()}));
+if(Array.isArray(j.schedule))S.schedule=j.schedule.filter(x=>x&&x.n).map(x=>({n:String(x.n),p:+x.p||1,periodLabel:String(x.periodLabel||''),d:['A','B','AB','Unknown'].includes(x.d)?x.d:'Unknown',r:String(x.r||''),t:String(x.t||''),start:String(x.start||''),end:String(x.end||''),date:String(x.date||'')}));if(j.name)S.name=String(j.name);if(+j.grade)S.grade=+j.grade;if(Array.isArray(j.done))S.done=j.done.map(String);if(Array.isArray(j.schoolCourses))S.schoolCourses=j.schoolCourses.filter(c=>c&&c.n).map(c=>({n:String(c.n),l:['AP','Honors','CP'].includes(c.l)?c.l:'CP',g:Math.min(12,Math.max(9,+c.g||11)),pre:String(c.pre||''),min:Math.min(100,Math.max(0,+c.min||85))}));if(j.school&&SCH[j.school])S.school=j.school;S.demo=0}catch(e){$('#msg').textContent='That JSON didn’t look right. Check the format above.';return}}
+save();render()}
+/* Undo/redo (Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y): snapshots of S taken around each action and each burst of typing.
+   Only real changes are kept; a focused text field keeps the browser's own undo. */
+const UNDO=[],REDO=[];let undoBase=null;
+const snap=()=>JSON.stringify(S);
+function remember(before){if(before!==snap()){UNDO.push(before);if(UNDO.length>60)UNDO.shift();REDO.length=0}}
+function note(msg){let t=document.getElementById('pw-toast');if(!t){t=document.createElement('div');t.id='pw-toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2500)}
+function stepHistory(from,to,word){if(undoBase){remember(undoBase);undoBase=null}if(!from.length){note(`Nothing to ${word}`);return}to.push(snap());S=JSON.parse(from.pop());save();render();note(word==='undo'?'Undone. Ctrl+Shift+Z to redo':'Redone')}
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;const t=e.target;if(t.matches&&t.matches('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable]'))return;e.preventDefault();(k==='y'||e.shiftKey)?stepHistory(REDO,UNDO,'redo'):stepHistory(UNDO,REDO,'undo')});
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.f&&!undoBase)undoBase=snap()},true);
+document.addEventListener('focusout',()=>{if(undoBase){remember(undoBase);undoBase=null}});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b){const before=snap();act(b);remember(before)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.act&&(t.tagName==='SELECT'||t.type==='checkbox'||t.type==='time')){const before=snap();act(t);remember(before)}});
+document.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;
+if(f){const k=S.courses[t.dataset.i],c=t.dataset.c,j=t.dataset.j,v=t.type==='checkbox'?(t.checked?1:0):t.value;
+if(f==='is'||f==='im'){const it0=k.cats[c].items[j];if(!it0.h&&it0.os===undefined){it0.os=+it0.s;it0.om=+it0.m}/* keep Genesis's score so an edit counts as a what-if */it0[f==='is'?'s':'m']=v===''?0:+v;const pc=t.closest('tr')?.querySelector('.pct');if(pc)pc.textContent=pctTxt(k.cats[c].items[j]);updG()}
+else if(f==='ih'){k.cats[c].items[j].h=v;save();render();return}
+else if(f==='cw'){k.cats[c].w=+v||0;updG()}
+else if(f==='name'){S.name=v}
+else if(f==='wt')S.w[t.dataset.l]=+v||0;
+else if(f==='ng')S.notes.goals=v;else if(f==='nf')S.notes.free=v;
+else if(f==='hd'){S.notes.hw[t.dataset.i].done=v;save();render();return}
+else if(f==='q'){S.q=v;$('#cl').innerHTML=colList()}
+saveSoon()}
+if(['ct','cc','cm'].includes(t.id))calc()});
+setInterval(()=>{const h=!document.hidden&&$('#hero');if(h&&S.auth&&TAB==='sched')h.innerHTML=heroHtml()},1000);
+localStorage.setItem('pathwise:seen-app','1');if(/[?&]demo=1\b/.test(location.search)){act({dataset:{act:'demo'}});history.replaceState(null,'','/app')}
+render();
+</script>
+<script src="/connector.js?v=2026-12-09b"></script>
+</body>
+</html>
