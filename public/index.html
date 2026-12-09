@@ -1,4 +1,92 @@
 <!doctype html>
-<html lang="en"><head><script>if(!/[?&]story\b/.test(location.search)&&(localStorage.getItem('pathwise:seen-app')||localStorage.getItem('pathwise:v2')))location.replace('/app'+location.hash)</script>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pathwise</title></head>
-<body><p>Pathwise landing page coming soon. <a href="/app">Open the app</a></p></body></html>
+<html lang="en" data-theme="light"><head><script>if(!/[?&]story\b/.test(location.search)&&(localStorage.getItem('pathwise:seen-app')||localStorage.getItem('pathwise:v2')))location.replace('/app'+location.hash)</script>
+<script>try{var t=localStorage.getItem('theme')||localStorage.getItem('pathwise:theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pathwise: grades and schedule for South Brunswick students, built by a student.</title>
+<meta name="description" content="Pathwise: grades and schedule for South Brunswick students, built by a student.">
+<link rel="canonical" href="https://pathwiseweb.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pathwise, made by a student for students.">
+<meta property="og:description" content="Pathwise: grades and schedule for South Brunswick students, built by a student.">
+<meta property="og:url" content="https://pathwiseweb.pages.dev/">
+<meta property="og:image" content="https://pathwiseweb.pages.dev/landing/img/today.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#EEF4F1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2218%22 fill=%22%230F6B4F%22/%3E%3Cpath d=%22M12 45c10 0 9-18 19-18s7 12 21 12%22 fill=%22none%22 stroke=%22white%22 stroke-width=%226%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2250%22 cy=%2220%22 r=%226%22 fill=%22white%22/%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Pathwise","url":"https://pathwiseweb.pages.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Web","description":"Pathwise: grades and schedule for South Brunswick students, built by a student.","image":"https://pathwiseweb.pages.dev/landing/img/today.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Aarav Gupta","url":"https://aaravgupta.me"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap"></noscript>
+<link rel="preload" as="image" href="/landing/img/today.png">
+<link rel="stylesheet" href="landing/landing.css">
+<script src="js/vendor/gsap.min.js" defer></script>
+<script src="js/vendor/ScrollTrigger.min.js" defer></script>
+<script src="js/vendor/lenis.min.js" defer></script>
+<script src="landing/landing.js" defer></script>
+</head>
+<body class="loading" id="top">
+<script>document.body.classList.add('js');setTimeout(function(){if(!window.__booted){var l=document.querySelector('[data-loader]');if(l)l.remove();document.body.classList.remove('loading')}},12000)</script>
+<div class="loader" data-loader aria-hidden="true"><div class="loader-in"><p class="loader-mark"><svg viewBox="0 0 34 34" width="44" height="44" fill="none" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#3DD6A0"/><path d="M8 24c5 0 4-9 9-9s3 6 9 6" stroke="#06291C" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="11" r="3" fill="#06291C"/></svg><span>Pathwise</span></p><div class="loader-line"><i data-loader-bar></i></div></div></div>
+<div class="progress" data-progress aria-hidden="true"><i></i></div>
+<nav class="nav" data-nav aria-label="Main"><a class="wm" href="#top">Pathwise</a><button class="toggle" type="button" data-theme-toggle aria-pressed="false">Dark mode</button><a class="nav-cta" href="/app?demo=1">Try the demo</a></nav>
+<main>
+<section class="act hero" id="hero" data-act="1" data-scrub data-tilt>
+ <p class="display" aria-hidden="true" data-split><span class="half l">Path</span><span class="half r">wise</span></p>
+ <div class="hero-row">
+  <div class="stage"><div class="phone"><div class="screen"><img src="/landing/img/today.png" width="1680" height="3520" alt="Pathwise's Today screen: Good morning, Demo. A day, 10:33:37 AM, in class: World History."></div></div></div>
+  <div class="copy"><h1>Pathwise, made by a student for students.</h1>
+   <p class="muted">Pathwise reads Genesis and shows South Brunswick students their A/B-day schedule, every marking period, what-if grades and a planner.</p>
+   <div class="btns"><a class="btn primary" href="/app?demo=1">Try the demo</a><a class="btn" href="/app">Sign in with Genesis</a></div>
+   <p class="small">No account needed for the demo.</p></div>
+ </div>
+ <div class="rig" data-rig aria-hidden="true"><div class="rig-phone">
+  <div class="face front phone"><div class="screen">
+   <img class="scr on" data-scr="today" src="/landing/img/today.png" width="1680" height="3520" alt="">
+   <img class="scr" data-scr="signin" src="/landing/img/signin.png" width="1680" height="3520" alt="">
+   <img class="scr" data-scr="whatif" src="/landing/img/whatif.png" width="1680" height="3520" alt="">
+   <span class="bar-cover" data-bar></span>
+  </div></div>
+  <div class="face back phone"><div class="screen"><img data-scr="mpgrid" src="/landing/img/mpgrid.png" width="1680" height="3520" alt=""></div></div>
+ </div></div>
+</section>
+
+<section class="act" id="worry" data-act="2" data-scrub>
+ <div class="stage"><div class="phone"><div class="screen"><img src="/landing/img/signin.png" width="1680" height="3520" loading="lazy" alt="Pathwise's sign-in screen: Sign in with Genesis, the South Brunswick High School picker, username and password fields, and Use the demo student."></div></div></div>
+ <div class="copy"><h2 class="fill" data-words>Is someone stealing my login?</h2>
+  <p>That's what I wondered every time I checked my GPA. I didn't feel safe typing my Genesis password into other grade apps. So I built Pathwise to handle it plainly.</p>
+  <ul class="board"><li><i></i>Your Genesis password is never saved on Pathwise's server.</li><li><i></i>Staying signed in uses an encrypted token that only Pathwise can open, and it expires.</li></ul></div>
+</section>
+
+<section class="act" id="today" data-act="3" data-pin>
+ <div class="stage"><div class="phone"><div class="screen"><img src="/landing/img/today.png" width="1680" height="3520" loading="lazy" alt="The A-day card: Right now 10:33:37 AM, in class: World History, 22 min left, Room 220, next: Computer Science at 11:00."></div></div></div>
+ <div class="copy"><h2>A day or B day?</h2><p>Pathwise tells you which day it is, the class you're in right now, how long is left, the room, and what's next.</p></div>
+</section>
+
+<section class="act" id="whatif" data-act="4" data-pin data-count>
+ <div class="stage"><div class="phone"><div class="screen"><img src="/landing/img/whatif.png" width="1680" height="3520" loading="lazy" alt="The what-if screen: Tests at 50 percent, Test 1 edited from 94 to 100 out of 100, Test 2 at 88, Test 3 at 91."></div></div></div>
+ <div class="copy"><h2>What do I need on the test?</h2><p>Type in a score you might get and your class grade updates right away, using the class weights from Genesis. You find out what you need before the test, not after the report card.</p>
+  <div class="cards" aria-label="Test 1 scores tried: 94, 97, 100 out of 100"><div class="card"><span>Test 1</span><b>94 / 100</b></div><div class="card"><span>Test 1</span><b>97 / 100</b></div><div class="card"><span>Test 1</span><b><em data-roll>100</em> / 100</b></div></div></div>
+</section>
+
+<section class="act block" id="every" data-act="5" data-pin>
+ <div class="stage"><div class="phone"><div class="screen"><img src="/landing/img/mpgrid.png" width="1680" height="3520" loading="lazy" alt="The marking period table: GPA (MP1) 3.67, and MP1 to MP4 grades side by side for Art Foundations, Biology I, Computer Science and English 10."></div></div></div>
+ <div class="copy"><h2>Every marking period at once.</h2><p>MP1 to MP4 side by side for every class, with your GPA on top for each marking period or the whole year. One table instead of checking each marking period on its own.</p></div>
+</section>
+
+<section class="act track-act" id="next" data-act="6" data-pin data-parallax>
+ <div class="track-head"><h2>Where am I going next?</h2><p>I couldn't keep colleges, clubs and next year's classes in one place, so they're in Pathwise now.</p></div>
+ <div class="track">
+  <article class="panel"><div class="phone"><div class="screen"><img src="/landing/img/planner.png" width="1680" height="3520" loading="lazy" alt="The course planner: I want to go into Computer Science, targets Rutgers University, take next year Honors Spanish III and Advanced Geometry."></div></div><div class="ptext"><div class="num">01</div><h3>Course planner</h3><p>Ranks next year's classes using your grades, GPA and target colleges.</p></div></article>
+  <article class="panel"><div class="phone"><div class="screen"><img src="/landing/img/colleges.png" width="1680" height="3520" loading="lazy" alt="The colleges screen: search, add a college, Good chances (7), Arizona State with a typical admitted GPA about 3.4."></div></div><div class="ptext"><div class="num">02</div><h3>Colleges</h3><p>Search, save your list, and see rough GPA ranges. They're estimates, not admissions predictions.</p></div></article>
+  <article class="panel"><div class="phone"><div class="screen"><img src="/landing/img/clubs.png" width="1680" height="3520" loading="lazy" alt="Clubs at your school: South Brunswick High School, 5 clubs matched to Computer Science, including Computer Science Club and Girls Who Code."></div></div><div class="ptext"><div class="num">03</div><h3>Clubs</h3><p>South Brunswick clubs, sorted by what you want to study.</p></div></article>
+ </div>
+</section>
+
+<section class="act close" id="close" data-act="7" data-scrub data-tilt>
+ <div class="stage"><div class="phone"><div class="screen"><img src="/landing/img/today.png" width="1680" height="3520" loading="lazy" alt="Pathwise's Today screen on a phone."></div></div></div>
+ <div class="copy"><h2 class="wipe">Built for Neighborhood Hacks.</h2><p class="lede">It didn't win. Hundreds of students use it now.</p>
+  <div class="btns"><a class="btn primary" href="/app?demo=1">Try the demo</a><a class="btn" href="/app">Sign in with Genesis</a></div></div>
+</section>
+</main>
+<footer><span>Pathwise is a student project and isn't affiliated with Genesis or any school.</span><a href="https://aaravgupta.me">Built by Aarav Gupta</a></footer>
+</body></html>
