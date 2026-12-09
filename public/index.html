@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap">
 <style>
 /* Pathwise: frosted glass. Every tint is mixed from --acc, so a chosen accent recolours the whole app.
    Only warn (orange) and bad (red) stay fixed because they carry meaning. */
@@ -259,6 +259,76 @@ h2{font-size:clamp(30px,3.6vw,44px);letter-spacing:-.035em;line-height:1.05;marg
 .hero .hd-back{color:var(--hero-ink);font-size:13.5px;min-height:0;padding:0}
 @media (max-width:820px){.hero{grid-template-columns:1fr auto;padding:24px 22px;gap:16px}.hd-l{font-size:96px}.hd-s{font-size:26px}.hero-day small{display:none}}
 @media (max-width:480px){.hero{grid-template-columns:1fr}.hero-day{grid-row:1;justify-self:start;grid-template-columns:auto auto auto;align-items:baseline}.hd-w{grid-column:auto;font-size:15px}.hd-l{font-size:44px;line-height:1;letter-spacing:-.04em}.hd-s{font-size:20px;padding:0}.hero-day small{display:block;grid-column:1/-1;margin-top:2px}}
+
+/* Restyle: flat surfaces on a lightly tinted ground, one hairline, the accent only on data
+   (today's day letter, the class bar, the selected marking period). Every tint still comes from --acc. */
+:root{--font:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--serif:'Instrument Serif',Georgia,serif;
+--bg:color-mix(in srgb,var(--acc) 7%,#F6F7F6);--surface:#fff;--panel:color-mix(in srgb,var(--acc) 12%,#F3F5F4);
+--ink:color-mix(in srgb,var(--acc) 8%,#0E1210);--mute:color-mix(in srgb,var(--acc) 10%,#565E5A);--line:color-mix(in srgb,var(--acc) 14%,#E2E5E3);--rule:color-mix(in srgb,var(--acc) 8%,#EDEFEE);
+--primary:color-mix(in srgb,var(--acc) 12%,#121614);--on-primary:#fff;--acc-text:color-mix(in srgb,var(--acc) 48%,#06291C);--r:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:color-mix(in srgb,var(--acc) 4%,#0A0C0B);--surface:color-mix(in srgb,var(--acc) 3%,#121514);--panel:color-mix(in srgb,var(--acc) 10%,#161A18);--ink:#EDF1EF;--mute:#A4ACA8;--line:color-mix(in srgb,var(--acc) 8%,#252A28);--rule:#1C201E;--primary:#EDF1EF;--on-primary:#0A0C0B;--acc-text:color-mix(in srgb,var(--acc) 85%,#fff)}}
+:root[data-theme="dark"]{--bg:color-mix(in srgb,var(--acc) 4%,#0A0C0B);--surface:color-mix(in srgb,var(--acc) 3%,#121514);--panel:color-mix(in srgb,var(--acc) 10%,#161A18);--ink:#EDF1EF;--mute:#A4ACA8;--line:color-mix(in srgb,var(--acc) 8%,#252A28);--rule:#1C201E;--primary:#EDF1EF;--on-primary:#0A0C0B;--acc-text:color-mix(in srgb,var(--acc) 85%,#fff)}
+body{font-size:15px}
+body::before,#pw-login-loading::before,.bg-path{display:none}
+.top,#nav,.topnav,.card,.tour-box,#pw-toast,.pw-load-panel{background:var(--surface);border:1px solid var(--line);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.grid .card{background:var(--surface)}
+.card .card{background:var(--panel);border-color:transparent}
+.top{background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);border-width:0 0 1px;min-height:58px;padding-top:8px;padding-bottom:8px}
+.logo{font-size:19px;font-weight:600;letter-spacing:-.01em}
+.toptools .btn{opacity:1;color:var(--mute);font-weight:500}.toptools .btn:hover,.toptools button[aria-pressed=true]{background:var(--panel);color:var(--ink)}
+.btn,nav button{font-weight:500;background:var(--surface);border-color:var(--line);min-height:38px;padding:8px 15px}
+.btn:hover:not(:disabled){border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.btn.on,.btn.p,.btn.sync{background:var(--primary);color:var(--on-primary);border-color:transparent}
+.btn.p:hover:not(:disabled){background:color-mix(in srgb,var(--primary) 85%,var(--acc))}
+.btn.sync.idle{background:transparent;border-color:var(--ink);color:var(--ink)}
+input,select,textarea{background:var(--surface);border-color:color-mix(in srgb,var(--line) 70%,var(--mute));border-radius:10px;min-height:40px;font-size:15px}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--panel)}
+.lk{font-weight:600;font-size:15px;text-decoration-color:var(--line);text-decoration-thickness:1px}.lk:hover{text-decoration-color:var(--ink)}
+.topnav{background:var(--panel);border-color:transparent;padding:4px;margin-bottom:8px}
+.topnav button{font-weight:500;font-size:14px;min-height:36px;padding:6px 18px;color:var(--mute)}
+.topnav button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+#nav:hover,#nav:focus-within{background:var(--surface);box-shadow:0 12px 32px -12px rgba(0,0,0,.18)}
+#nav button:hover,#nav button.on{background:var(--panel);color:var(--ink)}#nav button.on::before{display:none}
+h1.greet{font:400 clamp(34px,4.2vw,46px)/1.05 var(--serif);letter-spacing:-.01em;margin:26px 0 4px}
+.greet-sub{margin:0 0 22px;color:var(--mute);font-size:15px}
+h2{font-size:26px;font-weight:600;letter-spacing:-.015em;line-height:1.15;margin:26px 0 14px}
+h3{font-size:16px;font-weight:600;letter-spacing:0}
+.lbl{font-size:13px;font-weight:500;color:var(--mute)}
+.big{font-size:28px;font-weight:500;letter-spacing:-.015em}
+.mu{font-size:14px}
+.chip{background:var(--panel);color:var(--ink);font-weight:500;font-size:12px}
+.up{color:var(--acc-text)}
+th{font-size:12.5px;font-weight:500;color:var(--mute)}
+td{border-top-color:var(--rule)}
+tbody tr:hover td,tr:hover td{background:color-mix(in srgb,var(--panel) 55%,transparent)}
+/* GPA: one container split by hairlines, not four floating tiles. */
+.g4{gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g4 .card{border:0;border-radius:0;padding:18px 20px}
+/* Right now: a tonal panel; the accent is today's day letter and the class bar. */
+.hero{background:var(--panel);color:var(--ink);border:0;border-radius:var(--r);padding:28px 32px}
+.hero .lbl,.hero .mu,.hd-w,.hero-day small{color:var(--mute)}
+.hero .clk{color:var(--ink);font-weight:500;font-size:clamp(46px,6vw,76px);letter-spacing:-.03em}
+.hero-a{font-weight:600;font-size:clamp(20px,2vw,24px)}
+.hero .bar{background:var(--line)}.hero .bar i{background:var(--acc-text)}
+.hd-l{color:var(--acc-text);font-weight:500;font-size:clamp(96px,11vw,140px)}
+.hd-s{font-weight:500}
+.hero .hd-back{color:var(--ink)}
+/* Marking periods side by side; the selected period is the tinted column. */
+.mpt{margin-top:18px;padding:6px 18px 10px}
+.mpt th.mpc,.mpt td.mpc{text-align:right;width:84px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mpt td.mpc b{font-weight:500;font-size:16px}
+.mpt .lt{display:inline-block;min-width:2.4ch;margin-left:5px;text-align:left;font-size:12px;color:var(--mute)}
+.mpt .mpc.on{background:color-mix(in srgb,var(--acc) 13%,transparent)}
+.mpt td.mpc.on b{color:var(--acc-text);font-weight:600}
+.mpt td.yr b{font-weight:600}
+.mpt td.na{color:var(--mute)}
+.mph{border:0;background:none;font:500 12.5px var(--font);color:var(--mute);padding:4px 6px;border-radius:6px;cursor:pointer;min-height:32px}
+.mph:hover{color:var(--ink);background:var(--panel)}
+.mph[aria-pressed=true]{color:var(--ink);font-weight:600}
+.mph i{font-style:normal;color:var(--acc-text)}
+.pw-ladder{background:var(--panel);border-color:transparent}
+.pw-ladder-copy h1{font:400 clamp(30px,3.6vw,44px)/1.05 var(--serif);letter-spacing:-.01em}
+@media (max-width:700px){.g4{grid-template-columns:1fr 1fr}.g4 .card{padding:14px 16px}h1.greet{font-size:32px;margin-top:14px}.hero{padding:22px 20px}.mpt{padding:4px 12px 8px}#nav{background:var(--surface)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -528,8 +598,9 @@ function heroHtml(){const t=nowS(),L=dayList(S.day),st=k=>periodMinutes(periodTi
  if(!S.clock&&weekday&&schoolHours){a='School day in progress';b='No class time matches the current time in your imported schedule (this may be lunch, a passing period, or a missing class time).'}
  else {const wd=new Date().getDay(),wkend=wd===0||wd===6,o=wkend?S.day:(S.day==='A'?'B':'A'),f=dayList(o)[0];a='School’s out';b=`${wkend||wd===5?'Monday':'Tomorrow'} is ${o} day`+(f?`, first up ${esc(f.n)}${f.r?` in room ${esc(f.r)}`:''}`:'')}}
  return`<div class="hero-now"><div class="lbl">${S.clock?'Demo clock':'Right now'}</div><div class="clk">${fmt(t).replace(/:/g,'<span class="cc">:</span>')}</div><div class="hero-a">${a}</div><div class="mu">${b}</div>${bar}</div>${dayBadge()}`}
+function greeting(){const h=new Date().getHours(),part=h<12?'Good morning':h<17?'Good afternoon':'Good evening',raw=String(S.name||'').trim(),first=(raw.includes(',')?raw.split(',')[1]:raw).trim().split(/\s+/)[0]||'';const date=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});return`<h1 class="greet">${part}${first?', '+esc(first):''}.</h1><p class="greet-sub">${date}${S.dayInfo&&S.dayInfo.d?' · '+S.dayInfo.d+' day':''}</p>`}
 const V={};
-V.sched=()=>{const hasLive=Array.isArray(S.schedule)&&S.schedule.length;/* Prefer Genesis's real schedule rows. If that endpoint failed, show imported course names as an explicit fallback instead of hiding every course whose A/B day is unknown. Never invent a period/time for fallback rows. */const fallbackRows=dayList(S.day).length?dayList(S.day):S.courses.filter(k=>k.d==='Unknown').slice().sort((a,b)=>String(a.n).localeCompare(String(b.n))).map(k=>({...k, fallbackOnly:true}));const rows=hasLive?dayList(S.day):fallbackRows;return `<h2>Schedule</h2><div class="hero" id="hero">${heroHtml()}</div>
+V.sched=()=>{const hasLive=Array.isArray(S.schedule)&&S.schedule.length;/* Prefer Genesis's real schedule rows. If that endpoint failed, show imported course names as an explicit fallback instead of hiding every course whose A/B day is unknown. Never invent a period/time for fallback rows. */const fallbackRows=dayList(S.day).length?dayList(S.day):S.courses.filter(k=>k.d==='Unknown').slice().sort((a,b)=>String(a.n).localeCompare(String(b.n))).map(k=>({...k, fallbackOnly:true}));const rows=hasLive?dayList(S.day):fallbackRows;return `${greeting()}<div class="hero" id="hero">${heroHtml()}</div>
 <div class="row sp"><button class="btn ${S.day==='A'?'on':''}" data-act="day" data-v="A">View A day</button><button class="btn ${S.day==='B'?'on':''}" data-act="day" data-v="B">View B day</button>
 <label class="mu">Set demo time <input type="time" data-act="clock" value="${esc(S.clock)}" aria-label="Demo time"></label><button class="btn" data-act="clockoff">Use real time</button></div>
 <div class="card sp sc">${!hasLive&&rows.length?'<p class="mu">Genesis returned your classes and grades, but not the schedule details. Class names below are a fallback; periods and times are not guessed.</p>':''}<table><tr><th>Period</th><th>Time</th><th>Class</th><th>Teacher</th><th>Room</th></tr>${rows.map(k=>{const c=S.courses.find(x=>norm(x.n)===norm(k.n));const fallbackOnly=!!k.fallbackOnly;const times=(!fallbackOnly&&k.start&&k.end)?[k.start,k.end]:(fallbackOnly?['Not returned']:periodTimes(k));return `<tr><td>${esc(fallbackOnly?'Not returned':(k.periodLabel||'P'+k.p))}</td><td>${times.map(esc).join('–')}</td><td><b>${esc(k.n)}</b>${c?` <span class="chip">${esc(c.l)}</span>`:''}</td><td>${esc(k.t||'')}</td><td>${esc(k.r||'')}</td></tr>`}).join('')||'<tr><td colspan="5" class="mu">Genesis has not returned schedule details for this day yet. Use Sync now to retry.</td></tr>'}</table></div>`};
@@ -548,8 +619,18 @@ return`<button class="btn" data-act="back">← All classes</button><h2>${esc(k.n
 <h3>Assignments & tests</h3><p class="mu">Enter each score and the points possible. Upcoming tests can be added as what-if scores to see what you need.</p>${!k.cats.some(c=>c.items.length)?'<p class="mu">Genesis returned the class average but no individual assignment scores for this class. This usually means the assignment-detail link was not exposed in the gradebook response; you can add scores below.</p>':''}${k.cats.map((c,ci)=>`<div class="card sc sp"><div class="lbl">${esc(c.n)} · ${c.w}%</div><table>${c.items.map((it,j)=>`<tr><td>${esc(it.n)}${it.due?' <span class="mu">· '+esc(it.due)+'</span>':''}${it.h?' <span class="chip w">what-if</span>':''}</td><td><input type="number" value="${it.s}" data-f="is" data-i="${i}" data-c="${ci}" data-j="${j}" aria-label="Score"></td><td>/ <input type="number" value="${it.m}" data-f="im" data-i="${i}" data-c="${ci}" data-j="${j}" aria-label="Out of"></td><td class="pct">${pctTxt(it)}</td><td><label class="t"><input type="checkbox" data-f="ih" data-i="${i}" data-c="${ci}" data-j="${j}" ${it.h?'checked':''}> what-if</label></td><td><button class="btn" data-act="deli" data-i="${i}" data-c="${ci}" data-j="${j}">Delete</button></td></tr>`).join('')||'<tr><td class="mu">No assignments yet.</td></tr>'}</table></div>`).join('')}
 <h3>Class target & progress</h3><div class="card"><div class="row">Target grade <input id="ktarget" type="number" min="0" max="100" value="${k.target??90}" aria-label="Target grade percent"> % <button class="btn p" data-act="settarget">Save target</button></div><p class="mu">Pathwise compares your current grade with this target. Course eligibility cutoffs vary by school, so use the percentage your counselor or course guide gives you.</p><div id="targetstatus" class="sp"></div></div><h3>Add an assignment or upcoming test</h3><div class="card"><div class="row"><select id="ac" aria-label="Category">${opts}</select><input id="an" placeholder="Test / assignment name" aria-label="Name"><input id="as" type="number" placeholder="Score / what-if" aria-label="Score"><span>/</span><input id="am" type="number" value="100" aria-label="Points possible"><input id="adue" type="date" aria-label="Test date"><label class="t"><input type="checkbox" id="ah" checked> what-if</label><button class="btn p" data-act="addi">Add</button></div></div>
 <h3>What do I need?</h3><div class="card"><div class="row">I want <input id="ct" type="number" value="90" aria-label="Target grade"> % with one more <select id="cc" aria-label="Category">${opts}</select> worth <input id="cm" type="number" value="100" aria-label="Points"> pts</div><p class="big" style="font-size:20px" id="cr"></p></div>`}
-V.grades=()=>S.open!=null?detail():`<h2>Grades</h2>${recentGradesHtml()}<div class="row sp"><label>Marking period <select data-act="mp" aria-label="Marking period">${["MP1","MP2","MP3","MP4"].map(mp=>`<option value="${mp}" ${S.markingPeriod===mp?"selected":""} ${S.markingPeriods&&S.markingPeriods[mp]?"":"disabled"}>${mp}${S.markingPeriods&&S.markingPeriods[mp]?"":" (not returned by Genesis)"}</option>`).join("")}</select></label><span class="mu">${S.markingPeriods&&S.markingPeriods[S.markingPeriod]?"Showing saved grades for "+S.markingPeriod:"Genesis has not returned separate MP1–MP4 records yet; only the imported grade set is available."}</span></div><p class="mu">Click a class to see its assignments and category weights, add grades, and test what-ifs.</p><div class="g4">${gbox()}</div>
-<div class="card sc"><table><tr><th>Class</th><th>Level</th><th>Teacher</th><th>Grade / target</th><th>Status</th></tr>${S.courses.map((k,i)=>{const g=gradeOf(k,1),tg=+(k.target??90),behind=g!=null&&roundedGrade(g)<tg;return`<tr><td><button class="lk" data-act="open" data-v="${i}">${esc(k.n)}</button></td><td>${esc(k.l)}</td><td>${esc(k.t)}</td><td><b>${gtxt(g)}</b><div class="mu">Target: ${tg}%</div>${k.cats.some(c=>c.items.some(x=>x.h))?' <span class="chip w">what-if</span>':''}</td><td><span class="chip ${behind?'w':''}">${g==null?'No grade yet':behind?'Below target':'On track'}</span></td></tr>`}).join('')}</table></div>
+const MPS=['MP1','MP2','MP3','MP4'];
+const mpCourses=mp=>mp===S.markingPeriod?S.courses:(S.markingPeriods&&S.markingPeriods[mp])||null;
+function mpTable(){/* One row per class, MP1–MP4 side by side. The selected period is live (what-ifs); the others show their Genesis grade. */
+const cur=S.markingPeriod||'MP1',rows=new Map();MPS.forEach(mp=>(mpCourses(mp)||[]).forEach(k=>{const key=norm(k.n);if(!rows.has(key))rows.set(key,{k,by:{}});rows.get(key).by[mp]=k}));
+const order=[...rows.values()].sort((x,y)=>(x.by[cur]?0:1)-(y.by[cur]?0:1)||String(x.k.n).localeCompare(String(y.k.n)));
+const val=(mp,k)=>{if(!k)return null;const g=mp===cur?gradeOf(k,1):(k.g==null||k.g===''?gradeOf(k,0):+k.g);return g==null?null:roundedGrade(g)};
+const cell=(mp,k)=>{if(!k)return`<td class="mpc na">—</td>`;const g=val(mp,k);return`<td class="mpc${mp===cur?' on':''}">${g==null?'<span class="mu">No grade</span>':`<b>${g}</b><span class="lt">${pts(g)[1]}</span>`}</td>`};
+const head=mp=>{const has=!!mpCourses(mp);return`<th class="mpc${mp===cur?' on':''}">${has?`<button class="mph" data-act="mp" data-v="${mp}" aria-pressed="${mp===cur}">${mp}${mp===S.currentMp&&mp!==cur?' <i>now</i>':''}</button>`:`<span class="mu">${mp}</span>`}</th>`};
+return`<div class="card sc mpt"><table><tr><th>Class</th>${MPS.map(head).join('')}<th class="mpc">Year</th><th>Target</th></tr>${order.map(({k,by})=>{const own=by[cur],i=own?S.courses.indexOf(own):-1,gs=MPS.map(mp=>val(mp,by[mp])).filter(x=>x!=null),yr=gs.length?Math.round(gs.reduce((a,x)=>a+x,0)/gs.length):null,g=own?val(cur,own):null,tg=+((own||k).target??90),behind=g!=null&&g<tg;
+return`<tr><td>${i>=0?`<button class="lk" data-act="open" data-v="${i}">${esc(k.n)}</button>`:esc(k.n)}<div class="mu">${esc(k.l)}${k.t?' · '+esc(k.t):''}</div></td>${MPS.map(mp=>cell(mp,by[mp])).join('')}<td class="mpc yr">${yr==null?'—':`<b>${yr}</b><span class="lt">${pts(yr)[1]}</span>`}</td><td>${own?`<span class="chip ${behind?'w':''}">${g==null?'No grade yet':behind?'Below '+tg+'%':'On track'}</span>${own.cats.some(c=>c.items.some(x=>x.h))?' <span class="chip w">what-if</span>':''}`:''}</td></tr>`}).join('')}</table></div>
+<p class="mu">Click a period to make it the one you edit and the one your GPA uses; click a class to see its assignments and try what-ifs. Year is the average of the periods shown, not an official final grade.</p>`}
+V.grades=()=>S.open!=null?detail():`<h2>Grades</h2>${recentGradesHtml()}<div class="g4">${gbox()}</div>${mpTable()}
 <p class="mu">Weighting: AP +${S.w.AP}, Honors +${S.w.Honors}. Change it in Settings.</p>`;
 V.notes=()=>{const n=S.notes,hw=n.hw.map((h,i)=>({h,i})).sort((a,b)=>(a.h.d||'9').localeCompare(b.h.d||'9'));
 return`<h2>Notes</h2><div class="grid"><div class="card"><div class="lbl">My goals</div><textarea data-f="ng" aria-label="Goals" placeholder="What do you want this year? After high school?">${esc(n.goals)}</textarea></div><div class="card"><div class="lbl">Quick notes</div><textarea data-f="nf" aria-label="Notes">${esc(n.free)}</textarea></div></div>

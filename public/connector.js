@@ -64,7 +64,7 @@
     const n = new Notification('Pathwise: grades changed', { body:'Genesis has new or updated grade information. Open Pathwise to review it.' });
     n.onclick = () => { window.focus(); n.close(); };
   }
-  const PERSONAL_KEYS = ['notes','done','myClubs','schoolCourses','targets','goal','w','day','clock','tourDone','customColleges','collegeStatus','clubStatus','personalEvents','show','q','st','cw','wi','markingPeriod'];
+  const PERSONAL_KEYS = ['notes','done','myClubs','schoolCourses','targets','goal','w','day','clock','tourDone','customColleges','collegeStatus','clubStatus','personalEvents','show','q','st','cw','wi','markingPeriod','currentMp'];
   let cloudReady = false, suppressCloudSave = false, cloudTimer = 0, cloudSaveBusy = false, cloudSaveAgain = false;
   const personalSnapshot = () => {
     const data = {};
@@ -118,19 +118,22 @@
       S.notes = { goals:'', free:'', hw:[], join:[] }; S.done=[]; S.myClubs=[]; S.schoolCourses=[]; S.targets=[];
       S.goal='eng'; S.w={AP:1,Honors:0.5,CP:0}; S.day='A'; S.clock=''; S.tourDone=0;
     }
-    const old = new Map(identityChanged ? [] : (S.courses || []).map(k => [k.n,k]));
-    const hydrate = incoming => (incoming || []).map(raw => {
+    const savedPeriods = !identityChanged ? { ...(S.markingPeriods || {}) } : {};
+    if (!identityChanged && S.markingPeriod && S.courses) savedPeriods[S.markingPeriod] = S.courses;
+    // Merge per period: keep targets and hand-added grades, and keep saved assignments for periods Genesis sent grades-only.
+    const hydrate = (incoming, prev) => { const old = new Map((prev || []).map(k => [k.n,k])); return (incoming || []).map(raw => {
       const k = structuredClone(raw), o = old.get(k.n); k.target = o && Number.isFinite(+o.target) ? +o.target : 90;
-      if (o) (k.cats || []).forEach(c => { const oc=(o.cats||[]).find(x=>x.n===c.n); if(oc) c.items.push(...oc.items.filter(i=>i.h)); });
+      if (o && !(k.cats || []).length && (o.cats || []).length) k.cats = structuredClone(o.cats);
+      else if (o) (k.cats || []).forEach(c => { const oc=(o.cats||[]).find(x=>x.n===c.n); if(oc) c.items.push(...oc.items.filter(i=>i.h)); });
       return k;
-    });
-    const previouslySelectedMp = !identityChanged ? S.markingPeriod : '';
-    const savedPeriods = !identityChanged ? (S.markingPeriods || {}) : {};
+    }); };
     S.markingPeriods = { ...savedPeriods };
-    Object.entries(d.markingPeriods || {}).forEach(([mp,courses]) => { S.markingPeriods[mp]=hydrate(courses); });
-    S.markingPeriod = previouslySelectedMp && S.markingPeriods[previouslySelectedMp] ? previouslySelectedMp : (d.markingPeriod || previouslySelectedMp || 'MP1');
-    S.courses = S.markingPeriods[S.markingPeriod] || hydrate(d.courses || []);
-    if (S.markingPeriods[S.markingPeriod]) S.markingPeriods[S.markingPeriod] = S.courses;
+    Object.entries(d.markingPeriods || {}).forEach(([mp,courses]) => { S.markingPeriods[mp]=hydrate(courses, savedPeriods[mp]); });
+    // Genesis picks the period to show (the latest one with grades); a fresh sync follows it.
+    S.markingPeriod = d.markingPeriod && S.markingPeriods[d.markingPeriod] ? d.markingPeriod : (S.markingPeriod && S.markingPeriods[S.markingPeriod] ? S.markingPeriod : Object.keys(S.markingPeriods).sort().pop() || 'MP1');
+    S.currentMp = d.currentMarkingPeriod || S.markingPeriod;
+    S.courses = S.markingPeriods[S.markingPeriod] || hydrate(d.courses || [], savedPeriods[S.markingPeriod]);
+    S.markingPeriods[S.markingPeriod] = S.courses;
     S.schedule = Array.isArray(d.schedule) ? d.schedule : []; S.school='sb'; S.demo=0; S.auth=1; S.open=null;
     if (d.accountKey) S.accountKey=d.accountKey;
     if (d.name) S.name=d.name; else if (identityChanged) S.name='Genesis Student';
