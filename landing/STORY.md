@@ -24,7 +24,7 @@ Copy: Pathwise, made by a student for students. (the visible h1; it names the bu
 Beat: the honest reason it exists. Unease, then relief.
 Visual: the phone enters from the left edge showing signin.png: "Sign in with Genesis", the South Brunswick High School picker, the username and password fields, "Sign in" and "Use the demo student". On the text axis: the worry line large, a short paragraph, then the two safety lines as a small two-row board with hairlines between rows.
 Motion: the phone slides in from the left (x) with a slight turn that settles flat as it lands. The worry line fills word by word from pale to full ink as you scroll, so reading speed follows the scroll.
-Copy: Is someone stealing my login? / That's what I wondered every time I checked my GPA. I didn't feel safe typing my Genesis password into other grade apps. So I built Pathwise to handle it plainly. / Safety board, verbatim: "The Genesis password is never saved on Pathwise's server. It is used to sign in to Genesis." and "To stay signed in, the browser holds an encrypted token (AES-GCM) that only the Pathwise server can open. It expires, and tampering voids it."
+Copy: Is someone stealing my login? / That's what I wondered every time I checked my GPA. I didn't feel safe typing my Genesis password into other grade apps. So I built Pathwise to handle it plainly. / Safety board, exactly these two lines: "Your Genesis password is never saved on Pathwise's server." and "Staying signed in uses an encrypted token that only Pathwise can open, and it expires."
 
 ## Act 3 - Today
 Beat: the everyday use. "Oh, that's the thing I check between classes."
@@ -36,7 +36,7 @@ Copy: A day or B day? / Pathwise tells you which day it is, the class you're in 
 Beat: the question that started it. Curiosity, then a clear answer.
 Visual: the phone shows whatif.png at the "Tests · 50%" card: Test 1 with the "edited · was 94/100" tag now at 100/100 and 100.0%, Test 2 at 88, Test 3 at 91, and the weights row (Homework 20 %, Classwork 10 %) above. Beside it on the text axis, three small score cards stack: 94, then 97, then 100.
 Motion: the score cards rise into a stack (y), each earlier card scaling down a little as the next lands. The edited score on the caption counts up from 94 to 100, digits rolling vertically, in step with the stack.
-Copy: What do I need on the next test? / Type in a score you might get and your class grade updates right away, using the class weights from Genesis. You find out what you need before the test, not after the report card.
+Copy: What do I need on the test? / Type in a score you might get and your class grade updates right away, using the class weights from Genesis. You find out what you need before the test, not after the report card.
 
 ## Act 5 - The big moment
 Beat: the reveal. "Every marking period at once."
@@ -63,8 +63,8 @@ Copy: Built for Neighborhood Hacks. / It didn't win. Hundreds of students use it
 - Worry about credentials being stolen when checking GPA; not knowing the grade needed for the next class; no place to organise colleges and clubs - BRIEF.md (the user's own sentence)
 - Built for Neighborhood Hacks; it didn't win - BRIEF.md ("it didn't win")
 - Hundreds of students use it - BRIEF.md ("100s of students use it"); the only usage figure on the page
-- The Genesis password is never saved on Pathwise's server and is used to sign in to Genesis - functions/api/login.js and lib/genesis.js (the password goes only to `g.login()`, which posts it to Genesis's j_security_check, and to `seal()`; the server returns only the sealed token as `data.session` and stores no copy)
-- The browser holds an AES-GCM encrypted token only the server can open; it expires; tampering voids it - lib/session.js (`seal()` encrypts with AES-GCM under SESSION_SECRET or a server-held key, `exp` = 30 days; `credentials()` rejects expired tokens and treats a failed decrypt as signed out)
+- "Your Genesis password is never saved on Pathwise's server." - functions/api/login.js and lib/genesis.js (the password goes only to `g.login()`, which posts it to Genesis, and to `seal()`; the server returns only the sealed token and stores no copy)
+- "Staying signed in uses an encrypted token that only Pathwise can open, and it expires." - lib/session.js (`seal()` encrypts with a server-held key and sets `exp` to 30 days; `credentials()` rejects expired or unreadable tokens)
 - GPA card per marking period above the MP table ("GPA (MP1) 3.67", tabs MP1, MP2, Year (combined)), MP2 the current period - public/landing/img/mpgrid.png (demo student)
 - Demo link /app?demo=1 and sign-in at /app - docs/superpowers/specs/2026-12-09-landing-design.md (Decided structure)
 - Credit "Built by Aarav Gupta" to https://aaravgupta.me - BRIEF.md (Credit)
