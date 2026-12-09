@@ -198,25 +198,6 @@ footer{padding:40px 24px 48px;text-align:center;color:var(--mute);font-size:13.5
 .pw-auth-card input,.pw-auth-card select{width:100%}
 
 /* Sign-in loading overlay: the same scene, full screen. */
-#pw-login-loading{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:var(--bg);animation:pw-fade .3s ease both}
-.pw-load-inner{width:min(520px,100%)}
-.pw-load-path{width:132px;height:132px;display:block;margin:0 0 18px -10px;overflow:visible}
-.pw-load-path path{fill:none;stroke-width:3.2;stroke-linecap:round}
-.pw-load-path .track{stroke:var(--line)}
-.pw-load-path .draw{stroke:var(--acc-text);stroke-dasharray:1;stroke-dashoffset:1;animation:pw-draw 2.6s cubic-bezier(.6,0,.3,1) infinite}
-.pw-load-path .goal{fill:var(--acc-text);transform-origin:56px 39px;animation:pw-goal 2.6s ease infinite}
-@keyframes pw-draw{0%{stroke-dashoffset:1}55%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
-@keyframes pw-goal{0%,45%{transform:scale(.4);opacity:.3}60%,85%{transform:scale(1.25);opacity:1}100%{transform:scale(.4);opacity:.3}}
-#pw-login-loading h1{font:400 clamp(34px,5vw,48px)/1.05 var(--serif);letter-spacing:-.01em;margin:0 0 10px}
-.pw-load-sub{margin:0 0 26px;color:var(--mute);font-size:15px;max-width:44ch}
-.pw-load-steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.pw-load-steps li{position:relative;padding:11px 0 11px 30px;color:var(--mute);font-size:15px;border-top:1px solid var(--rule);transition:color .3s ease}
-.pw-load-steps li::before{content:"";position:absolute;left:4px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;border:1.5px solid var(--line);transition:background-color .3s ease,border-color .3s ease}
-.pw-load-steps li.now{color:var(--ink);font-weight:500}
-.pw-load-steps li.now::before{border-color:var(--acc-text);animation:pw-blink 1.2s ease-in-out infinite}
-.pw-load-steps li.done{color:var(--ink)}
-.pw-load-steps li.done::before{background:var(--acc-text);border-color:var(--acc-text)}
-.pw-load-time{margin:18px 0 0;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 @keyframes pw-fade{from{opacity:0}}
 @keyframes pw-blink{50%{opacity:.35}}
 
@@ -764,6 +745,6 @@ if(['ct','cc','cm'].includes(t.id))calc()});
 setInterval(()=>{const h=!document.hidden&&$('#hero');if(h&&S.auth&&TAB==='sched')h.innerHTML=heroHtml()},1000);
 render();
 </script>
-<script src="/connector.js"></script>
+<script src="/connector.js?v=2026-12-09b"></script>
 </body>
 </html>
