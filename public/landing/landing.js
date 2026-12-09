@@ -6,10 +6,14 @@
   const clamp01 = v => Math.min(1, Math.max(0, v)), smooth = t => t * t * (3 - 2 * t);
   const loader = $('[data-loader]');
   let mm = null, lenis = null;
+  // nothing behind the loader takes focus while it shows
+  const behind = $$('[data-nav], main, footer');
+  const unblock = () => behind.forEach(e => { e.inert = false; });
+  if (loader && body.classList.contains('loading')) behind.forEach(e => { e.inert = true; });
 
   // theme: light by default; the head script already applied any saved choice before paint
   const toggle = $('[data-theme-toggle]');
-  const paintToggle = () => { const d = root.dataset.theme === 'dark'; toggle.textContent = d ? 'Light mode' : 'Dark mode'; toggle.setAttribute('aria-pressed', String(d)); };
+  const paintToggle = () => { const d = root.dataset.theme === 'dark'; toggle.textContent = d ? 'Light mode' : 'Dark mode'; };
   toggle.addEventListener('click', () => {
     const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
     root.dataset.theme = t;
@@ -23,8 +27,9 @@
     try { mm && mm.revert(); } catch (e) {}
     try { lenis && lenis.destroy(); } catch (e) {}
     root.classList.remove('motion');
+    const roll = $('[data-roll]'); if (roll) roll.textContent = '100';
     if (loader) loader.remove();
-    body.classList.remove('loading');
+    body.classList.remove('loading'); unblock();
     window.__booted = true;
   }
 
@@ -32,6 +37,18 @@
   function splitWords(el) {
     el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
     return $$('.w', el);
+  }
+
+  // real font progress: wait until the async Google Fonts sheet has defined Instrument Serif and it has loaded
+  function fontsLoaded() {
+    if (!document.fonts) return Promise.resolve();
+    return new Promise(res => {
+      const t0 = performance.now();
+      (function poll() {
+        const ok = [...document.fonts].some(f => /Instrument Serif/.test(f.family) && f.status === 'loaded');
+        if (ok || performance.now() - t0 > 2500) res(); else setTimeout(poll, 80);
+      })();
+    });
   }
 
   function boot() {
@@ -43,14 +60,14 @@
     const bar = $('[data-loader-bar]'), mark = $('.loader-mark');
     const imgs = ['today', 'signin', 'whatif'].map(n => $(`.rig [data-scr="${n}"]`));
     const tasks = [...imgs.map(i => i.decode().catch(() => {})),
-      Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 3000))])];
+      fontsLoaded()];
     let done = 0; const shown = { v: 0 };
     if (!reduce) gsap.to(mark, { clipPath: 'inset(0 0% 0 0)', duration: .9, ease: 'power3.out' });
     tasks.forEach(p => p.then(() => {
       done++;
       gsap.to(shown, { v: done / tasks.length, duration: reduce ? 0 : .5, onUpdate: () => { bar.style.transform = `scaleX(${shown.v})`; } });
     }));
-    const ready = Promise.race([Promise.all(tasks), new Promise(r => setTimeout(r, 8000))]);
+    const ready = Promise.race([Promise.all(tasks), new Promise(r => setTimeout(r, 2500))]);
     const minShow = new Promise(r => setTimeout(r, reduce ? 0 : 900));
 
     if (!reduce) {
@@ -65,6 +82,8 @@
     Promise.all([ready, minShow]).then(() => {
       try { story(reduce); ScrollTrigger.refresh(); intro(reduce); } catch (e) { rescue(e); }
     });
+    // a late font swap reflows text; re-measure pins and triggers
+    if (document.fonts) document.fonts.ready.then(() => fontsLoaded()).then(() => ScrollTrigger.refresh());
   }
 
   // nav hides on the way down, shows on the way up; progress bar fills with the page (recipe 12)
@@ -79,13 +98,13 @@
   const introState = { v: 1 };
   function intro(reduce) {
     window.__booted = true;
-    const leave = () => { if (loader) loader.remove(); body.classList.remove('loading'); lenis && lenis.start(); };
+    const leave = () => { if (loader) loader.remove(); body.classList.remove('loading'); unblock(); lenis && lenis.start(); };
     if (reduce || !loader) return leave();
     introState.v = 0;
     gsap.timeline({ onComplete: leave })
       .to(loader, { xPercent: -100, duration: .9, ease: 'power3.inOut' })
       .to(introState, { v: 1, duration: 1.6, ease: 'expo.out' }, .35)
-      .call(() => { body.classList.remove('loading'); lenis && lenis.start(); }, null, .5);
+      .call(() => { body.classList.remove('loading'); unblock(); lenis && lenis.start(); }, null, .5);
   }
 
   function story(reduce) {
@@ -194,6 +213,9 @@
       back.style.clipPath = i === 4 ? `inset(0 ${68 * (1 - smooth(clamp01((TR.every.progress - .45) / .45)))}% 0 0)` : 'none';
     }
     function frame() {
+      try { step(); } catch (e) { gsap.ticker.remove(frame); rescue(e); }
+    }
+    function step() {
       const now = performance.now();
       target();
       const dt = Math.min(.25, lastT ? (now - lastT) / 1000 : 1 / 60); lastT = now;

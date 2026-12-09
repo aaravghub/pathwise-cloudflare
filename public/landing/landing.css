@@ -11,7 +11,7 @@ html{background:var(--bg)}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 body{background:var(--bg);color:var(--ink);font:400 clamp(17px,1.15vw,19px)/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip}
-body.loading{overflow:hidden}
+.js body.loading{overflow:hidden}
 h1,h2,.title{font:400 clamp(36px,5vw,76px)/1.02 var(--serif);letter-spacing:-.015em;text-wrap:balance}
 p{text-wrap:pretty;max-width:34em}
 ul{padding:0;list-style:none}
@@ -20,7 +20,8 @@ a{color:inherit}
 :focus-visible{outline:2px solid var(--acc-ink);outline-offset:3px;border-radius:6px}
 
 /* loader */
-.loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg)}
+.loader{display:none}
+.js .loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg)}
 .loader-in{display:grid;gap:20px;justify-items:center}
 .loader-mark{display:flex;align-items:center;gap:16px;font:400 clamp(36px,5vw,76px)/1 var(--serif);letter-spacing:-.015em}
 .js .loader-mark{clip-path:inset(0 100% 0 0)}
@@ -30,8 +31,8 @@ a{color:inherit}
 /* bars */
 .progress{position:fixed;left:0;right:0;top:0;height:2px;z-index:30;pointer-events:none}
 .progress i{display:block;height:100%;background:var(--acc-ink);transform:scaleX(0);transform-origin:left}
-.nav{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;gap:28px;padding:14px var(--m);font-size:15px;background:color-mix(in srgb,var(--bg) 92%,transparent);transition:transform .45s cubic-bezier(.2,.7,.2,1),background-color .3s}
-.nav.is-hidden{transform:translateY(-100%)}
+.nav{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;gap:28px;padding:14px var(--m);font-size:15px;background:color-mix(in srgb,var(--bg) 92%,transparent);transition:transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.nav.is-hidden{transform:translateY(-100%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s .45s}
 .nav a{text-decoration:none;text-underline-offset:4px}
 .nav .wm{font-weight:600;margin-right:auto}
 .nav .wm:hover{color:var(--acc-ink)}
