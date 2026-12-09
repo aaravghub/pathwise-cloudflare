@@ -31,3 +31,12 @@
   Take: a segmented bar for parts of a whole. In Act 4 it shows the demo class's category weights (Genesis 50/20/20/10).
 - https://21st.dev/@felipemenezes098/components/the-item-one/items-stat-rows
   Take: label and value rows with hairlines. Act 3's "right now" facts and Act 5's real MP1/MP2 table, set as print-style rows.
+
+## Revision 3 - "on a computer it is not full at all ... doesn't look nice being so empty"
+
+- https://21st.dev/@halaska-studio/components/dot-grid
+  Take: a fine dot field behind each phone, fading out at the edges, so the stage reads as a printed plate instead of blank space.
+- https://21st.dev/@infiniterraetincelle/components/topographic-lines
+  Take: contour lines in hairline ink behind the hero and the close. It suits a product called Pathwise (a map of where you're going) and is drawn, not a glow.
+- https://21st.dev/@molecule-lab-rushil/components/vignette-grid-background
+  Take: column rules running the full page height, like a printed annual's grid, plus a large section numeral, so wide screens have structure across the whole width.

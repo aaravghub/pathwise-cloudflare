@@ -30,6 +30,7 @@
 <div class="progress" data-progress aria-hidden="true"><i></i></div>
 <nav class="nav" data-nav aria-label="Main"><a class="wm" href="#top">Pathwise</a><button class="toggle" type="button" data-theme-toggle>Dark mode</button><a class="nav-cta" href="/app?demo=1">Try the demo</a></nav>
 <script>document.querySelector('[data-theme-toggle]').textContent=document.documentElement.dataset.theme==='dark'?'Light mode':'Dark mode'</script>
+<div class="guides" aria-hidden="true"></div>
 <main>
 <section class="act hero" id="hero" data-act="1" data-scrub data-tilt>
  <p class="display" aria-hidden="true" data-split><span class="half l">Path</span><span class="half r">wise</span></p>
@@ -57,21 +58,21 @@
  </div></div>
 </section>
 
-<section class="act" id="worry" data-act="2" data-scrub>
+<section class="act" id="worry" data-num="01" data-act="2" data-scrub>
  <div class="stage"><div class="phone"><div class="screen"><img src="/landing/img/signin.png" srcset="/landing/img/signin-840.webp 840w, /landing/img/signin.png 1680w" sizes="(max-width: 820px) 64vw, 300px" width="1680" height="3520" loading="lazy" alt="Pathwise's sign-in screen: Sign in with Genesis, the South Brunswick High School picker, username and password fields, and Use the demo student."></div></div></div>
  <div class="copy"><p class="kicker">01 · Your login</p><h2 class="fill" data-words>Is someone stealing my login?</h2>
   <p>That's what I wondered every time I checked my GPA. I didn't feel safe typing my Genesis password into other grade apps. So I built Pathwise to handle it plainly.</p>
   <ul class="board"><li><i></i>Your Genesis password is never saved on Pathwise's server.</li><li><i></i>Staying signed in uses an encrypted token that only Pathwise can open, and it expires.</li><li><i></i>Pathwise only reads Genesis. It never changes a grade or a setting there.</li><li><i></i>Not ready to sign in? The demo student shows every screen with made-up grades.</li></ul></div>
 </section>
 
-<section class="act" id="today" data-act="3" data-pin>
+<section class="act" id="today" data-num="02" data-act="3" data-pin>
  <div class="stage"><div class="phone"><div class="screen"><img src="/landing/img/today.png" srcset="/landing/img/today-840.webp 840w, /landing/img/today.png 1680w" sizes="(max-width: 820px) 64vw, 300px" width="1680" height="3520" loading="lazy" alt="The A-day card: Right now 10:33:37 AM, in class: World History, 22 min left, Room 220, next: Computer Science at 11:00."></div></div></div>
  <div class="copy"><p class="kicker">02 · Today</p><h2>A day or B day?</h2><p>Pathwise tells you which day it is, the class you're in right now, how long is left, the room, and what's next.</p>
   <dl class="rows"><div><dt>Day</dt><dd class="big">A</dd></div><div><dt>Right now</dt><dd>World History</dd></div><div><dt>Time left</dt><dd>22 min</dd></div><div><dt>Room</dt><dd>220</dd></div><div><dt>Next</dt><dd>Computer Science, 11:00</dd></div></dl>
   <p class="small">From the demo student's A-day schedule.</p></div>
 </section>
 
-<section class="act" id="whatif" data-act="4" data-pin data-count>
+<section class="act" id="whatif" data-num="03" data-act="4" data-pin data-count>
  <div class="stage"><div class="phone"><div class="screen"><img src="/landing/img/whatif.png" srcset="/landing/img/whatif-840.webp 840w, /landing/img/whatif.png 1680w" sizes="(max-width: 820px) 64vw, 300px" width="1680" height="3520" loading="lazy" alt="The what-if screen: Tests at 50 percent, Test 1 edited from 94 to 100 out of 100, Test 2 at 88, Test 3 at 91."></div></div></div>
  <div class="copy"><p class="kicker">03 · What-if</p><h2>What do I need on the test?</h2><p>Type in a score you might get and your class grade updates right away, using the class weights from Genesis. You find out what you need before the test, not after the report card.</p>
   <div class="cards"><div class="card"><span>Test 1</span><b>94 / 100</b></div><div class="card"><span>Test 1</span><b>97 / 100</b></div><div class="card"><span>Test 1</span><b><em data-roll>100</em> / 100</b></div></div>
@@ -79,13 +80,13 @@
    <div class="bar"><span style="--w:50">Tests 50%</span><span style="--w:20">Quizzes 20%</span><span style="--w:20">Homework 20%</span><span style="--w:10">Classwork 10%</span></div></div></div>
 </section>
 
-<section class="act block" id="every" data-act="5" data-pin>
+<section class="act block" id="every" data-num="04" data-act="5" data-pin>
  <div class="stage"><div class="phone"><div class="screen"><img src="/landing/img/mpgrid.png" srcset="/landing/img/mpgrid-840.webp 840w, /landing/img/mpgrid.png 1680w" sizes="(max-width: 820px) 64vw, 300px" width="1680" height="3520" loading="lazy" alt="The marking period table: GPA (MP1) 3.67, and MP1 to MP4 grades side by side for Art Foundations, Biology I, Computer Science and English 10."></div></div></div>
  <div class="copy"><p class="kicker">04 · Marking periods</p><h2>Every marking period at once.</h2><p>MP1 to MP4 side by side for every class, with your GPA on top for each marking period or the whole year. One table instead of checking each marking period on its own.</p>
   <table class="mp"><caption>Demo student, GPA (MP1) 3.67</caption><thead><tr><th scope="col">Class</th><th scope="col">MP1</th><th scope="col">MP2</th><th scope="col">MP3</th><th scope="col">MP4</th></tr></thead><tbody><tr><th scope="row">English 10</th><td>90</td><td>92</td><td>–</td><td>–</td></tr><tr><th scope="row">Geometry</th><td>82</td><td>86</td><td>–</td><td>–</td></tr><tr><th scope="row">Biology I</th><td>91</td><td>94</td><td>–</td><td>–</td></tr><tr><th scope="row">World History</th><td>93</td><td>89</td><td>–</td><td>–</td></tr><tr><th scope="row">Computer Science</th><td>95</td><td>97</td><td>–</td><td>–</td></tr><tr><th scope="row">Spanish II</th><td>88</td><td>84</td><td>–</td><td>–</td></tr><tr><th scope="row">Art Foundations</th><td>94</td><td>95</td><td>–</td><td>–</td></tr><tr><th scope="row">Physical Education</th><td>100</td><td>100</td><td>–</td><td>–</td></tr></tbody></table></div>
 </section>
 
-<section class="act track-act" id="next" data-act="6" data-pin data-parallax>
+<section class="act track-act" id="next" data-num="05" data-act="6" data-pin data-parallax>
  <div class="track-head"><p class="kicker">05 · What's next</p><h2>Where am I going next?</h2><p>I couldn't keep colleges, clubs and next year's classes in one place, so they're in Pathwise now.</p></div>
  <div class="track">
   <article class="panel"><div class="phone"><div class="screen"><img src="/landing/img/planner.png" srcset="/landing/img/planner-840.webp 840w, /landing/img/planner.png 1680w" sizes="(max-width: 820px) 64vw, 300px" width="1680" height="3520" loading="lazy" alt="The course planner: I want to go into Computer Science, targets Rutgers University, take next year Honors Spanish III and Advanced Geometry."></div></div><div class="ptext"><div class="num">01</div><h3>Course planner</h3><p>Ranks next year's classes using your grades, GPA and target colleges.</p><ul class="mini"><li><span>Wants to study</span>Computer Science</li><li><span>Target</span>Rutgers University</li><li><span>Suggested</span>Honors Spanish III, Advanced Geometry</li></ul></div></article>
@@ -94,12 +95,12 @@
  </div>
 </section>
 
-<section class="dense index" id="all" data-act="6b" data-anim>
+<section class="dense index" id="all" data-num="06" data-act="6b" data-anim>
  <div class="dense-head"><p class="kicker">06 · And also</p><h2>Six more things it does.</h2><p class="muted">All of it runs on your real Genesis grades, or on the demo student if you just want to look around.</p></div>
  <ol class="tiles"><li class="tile"><span class="tn">01</span><h3>Newest grades</h3><p>Every new score from Genesis, with the percentage next to it.</p></li><li class="tile"><span class="tn">02</span><h3>GPA</h3><p>Weighted and unweighted, per marking period or the whole year. Honors and AP count.</p></li><li class="tile"><span class="tn">03</span><h3>Homework and tests</h3><p>Add an assignment or an upcoming test so it's in one list.</p></li><li class="tile"><span class="tn">04</span><h3>Plans</h3><p>Keep your own plans and events next to your schedule.</p></li><li class="tile"><span class="tn">05</span><h3>Your colours</h3><p>Light or dark, and an accent colour that recolours the whole app.</p></li><li class="tile"><span class="tn">06</span><h3>Undo</h3><p>Ctrl+Z takes back a change. Ctrl+Shift+Z puts it back.</p></li></ol>
 </section>
 
-<section class="dense faq" id="faq" data-act="6c" data-anim>
+<section class="dense faq" id="faq" data-num="07" data-act="6c" data-anim>
  <div class="faq-shot"><div class="phone"><div class="screen"><img class="fq on" data-fq="today" src="/landing/img/today.png" srcset="/landing/img/today-840.webp 840w, /landing/img/today.png 1680w" sizes="(max-width: 820px) 90vw, 420px" width="1680" height="3520" loading="lazy" alt=""><img class="fq" data-fq="signin" src="/landing/img/signin.png" srcset="/landing/img/signin-840.webp 840w, /landing/img/signin.png 1680w" sizes="(max-width: 820px) 90vw, 420px" width="1680" height="3520" loading="lazy" alt=""><img class="fq" data-fq="mpgrid" src="/landing/img/mpgrid.png" srcset="/landing/img/mpgrid-840.webp 840w, /landing/img/mpgrid.png 1680w" sizes="(max-width: 820px) 90vw, 420px" width="1680" height="3520" loading="lazy" alt=""><img class="fq" data-fq="whatif" src="/landing/img/whatif.png" srcset="/landing/img/whatif-840.webp 840w, /landing/img/whatif.png 1680w" sizes="(max-width: 820px) 90vw, 420px" width="1680" height="3520" loading="lazy" alt=""><img class="fq" data-fq="colleges" src="/landing/img/colleges.png" srcset="/landing/img/colleges-840.webp 840w, /landing/img/colleges.png 1680w" sizes="(max-width: 820px) 90vw, 420px" width="1680" height="3520" loading="lazy" alt=""><img class="fq" data-fq="planner" src="/landing/img/planner.png" srcset="/landing/img/planner-840.webp 840w, /landing/img/planner.png 1680w" sizes="(max-width: 820px) 90vw, 420px" width="1680" height="3520" loading="lazy" alt=""></div></div></div>
  <div class="faq-list"><p class="kicker">07 · Questions</p><h2>What people ask first.</h2><details data-faq="today" open><summary>Is Pathwise free?</summary><p>Yes. Pathwise is free to use.</p></details><details data-faq="signin"><summary>Which school does it work with?</summary><p>South Brunswick High School. You sign in with the same login you use for Genesis.</p></details><details data-faq="mpgrid"><summary>Does it change anything in Genesis?</summary><p>No. Pathwise only reads your grades and schedule. It never changes a grade or a setting.</p></details><details data-faq="signin"><summary>Is my password saved?</summary><p>Your Genesis password is never saved on Pathwise's server. Staying signed in uses an encrypted token that only Pathwise can open, and it expires.</p></details><details data-faq="whatif"><summary>Can I try it without my login?</summary><p>Yes. Try the demo opens Pathwise with a made-up demo student, so you can click through every screen.</p></details><details data-faq="colleges"><summary>Are the college GPA ranges my odds?</summary><p>No. They're rough estimates to help you plan, not admissions predictions.</p></details><details data-faq="planner"><summary>Who made it?</summary><p>Aarav Gupta, a student, built Pathwise for Neighborhood Hacks. It didn't win. Hundreds of students use it now.</p></details></div>
 </section>
