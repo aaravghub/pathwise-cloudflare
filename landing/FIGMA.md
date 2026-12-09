@@ -14,3 +14,5 @@ Shots: landing/mockups/shots/{desktop,mobile}-{light,dark}.png (1440 and 390 wid
 - Act 5 Every marking period: section "Act 5 · Every marking period"
 - Act 6 Where to next: section "Act 6 · Where to next"
 - Act 7 Close: section "Act 7 · Close"
+
+Mockups approved: 2026-12-09 "Approved, build it"
