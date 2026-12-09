@@ -197,7 +197,7 @@
       if (status) status.textContent = 'Loading your saved Pathwise notes and homework…';
       credentials = d.session ? { session: d.session } : { user, pass }; delete d.session;
       if (credentials.session) localStorage.setItem(SESSION_KEY, credentials.session); else localStorage.removeItem(SESSION_KEY);
-      if (!credentials.session) setTimeout(() => toast('Signed in, but this site can’t keep you signed in after a reload: SESSION_SECRET isn’t set on this Cloudflare Pages project (or it was added without a new deploy).', 12000), 800);
+      if (!credentials.session) setTimeout(() => toast('Signed in, but the server could not create a saved sign-in, so a reload will ask you to sign in again.', 9000), 800);
       localStorage.setItem('pathwise:lastSync', String(Date.now())); cloudReady = false; lastFingerprint = gradeFingerprint(d); p.value = '';
       let savedPersonal = null, personalLoaded = false;
       try { savedPersonal = await loadPersonalData(); personalLoaded = true; }
