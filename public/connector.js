@@ -25,6 +25,29 @@
   // Sign-in is one long request, so the stages advance on a clock (labelled as typical, never as measured progress).
   const LOAD_STEPS = [[0,'Signing in to Genesis'],[4,'Reading your gradebook, MP1 to MP4'],[10,'Pulling assignments for each class'],[22,'Matching your A and B day schedule']];
   let loadTimer = null;
+  // The overlay carries its own styles so it renders the same whatever stylesheet the page loaded
+  // (a page opened mid-deploy can pair an old index.html with this script; the old ::before wash then hid everything).
+  const LOAD_CSS = `#pw-login-loading::before,#pw-login-loading::after{content:none!important;display:none!important}
+#pw-login-loading{position:fixed;inset:0;z-index:9999;color:var(--ink,#eef2f0);font-family:var(--font,system-ui,sans-serif);display:grid;place-items:center;padding:24px;background:var(--bg,#0b0f0d);animation:pw-fade .3s ease both}
+.pw-load-inner{width:min(520px,100%)}
+.pw-load-path{width:132px;height:132px;display:block;margin:0 0 18px -10px;overflow:visible}
+.pw-load-path path{fill:none;stroke-width:3.2;stroke-linecap:round}
+.pw-load-path .track{stroke:var(--line,rgba(127,127,127,.3))}
+.pw-load-path .draw{stroke:var(--acc-text,#2f9e74);stroke-dasharray:1;stroke-dashoffset:1;animation:pw-draw 2.6s cubic-bezier(.6,0,.3,1) infinite}
+.pw-load-path .goal{fill:var(--acc-text,#2f9e74);transform-origin:56px 39px;animation:pw-goal 2.6s ease infinite}
+@keyframes pw-draw{0%{stroke-dashoffset:1}55%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+@keyframes pw-goal{0%,45%{transform:scale(.4);opacity:.3}60%,85%{transform:scale(1.25);opacity:1}100%{transform:scale(.4);opacity:.3}}
+#pw-login-loading h1{font:400 clamp(34px,5vw,48px)/1.05 var(--serif,Georgia,serif);letter-spacing:-.01em;margin:0 0 10px}
+.pw-load-sub{margin:0 0 26px;color:var(--mute,#7d8783);font-size:15px;max-width:44ch}
+.pw-load-steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.pw-load-steps li{position:relative;padding:11px 0 11px 30px;color:var(--mute,#7d8783);font-size:15px;border-top:1px solid var(--rule,rgba(127,127,127,.18));transition:color .3s ease}
+.pw-load-steps li::before{content:"";position:absolute;left:4px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;border:1.5px solid var(--line,rgba(127,127,127,.3));transition:background-color .3s ease,border-color .3s ease}
+.pw-load-steps li.now{color:var(--ink,#eef2f0);font-weight:500}
+.pw-load-steps li.now::before{border-color:var(--acc-text,#2f9e74);animation:pw-blink 1.2s ease-in-out infinite}
+.pw-load-steps li.done{color:var(--ink,#eef2f0)}
+.pw-load-steps li.done::before{background:var(--acc-text,#2f9e74);border-color:var(--acc-text,#2f9e74)}
+.pw-load-time{margin:18px 0 0;font-size:13px;color:var(--mute,#7d8783);font-variant-numeric:tabular-nums}
+`;
   function showLoginLoading() {
     let overlay = document.getElementById('pw-login-loading');
     if (!overlay) {
@@ -36,6 +59,7 @@
         + '<h1>Getting your school day ready</h1><p class="pw-load-sub">Pathwise is reading Genesis for you. This usually takes 20 to 40 seconds; keep this tab open.</p>'
         + '<ol class="pw-load-steps">' + LOAD_STEPS.map(([,t]) => '<li>' + t + '</li>').join('') + '</ol>'
         + '<p class="pw-load-time"><span id="pw-load-status-text">Connecting to Genesis…</span> · <span id="pw-load-secs">0 s</span></p></div>';
+      if (!document.getElementById('pw-load-css')) { const st = document.createElement('style'); st.id = 'pw-load-css'; st.textContent = LOAD_CSS; document.head.appendChild(st); }
       document.body.appendChild(overlay);
       const t0 = Date.now(), items = overlay.querySelectorAll('.pw-load-steps li');
       const tick = () => { const s = (Date.now() - t0) / 1000; let cur = 0; LOAD_STEPS.forEach(([at], i) => { if (s >= at) cur = i; });
