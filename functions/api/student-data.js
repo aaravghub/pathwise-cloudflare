@@ -1,17 +1,19 @@
 import { createHash } from 'node:crypto';
 import { Genesis } from '../../lib/genesis.js';
 import { credentials } from '../../lib/session.js';
+import { genesisBase, accountSeed } from '../../lib/schools.js';
 
 const headers = { 'Cache-Control': 'no-store' };
 const json = (data, status = 200) => Response.json(data, { status, headers });
 
-async function identity(user, pass) {
+async function identity(user, pass, school) {
   if (typeof user !== 'string' || typeof pass !== 'string' || !user.trim() || !pass) {
     const e = new Error('Sign in to Genesis again to access your saved Pathwise data.');
     e.status = 401; throw e;
   }
-  const g = new Genesis();
-  g.accountKey = createHash('sha256').update(user.trim().toLowerCase()).digest('hex').slice(0, 24);
+  const base = genesisBase(school);
+  const g = new Genesis(base);
+  g.accountKey = createHash('sha256').update(accountSeed(base, user)).digest('hex').slice(0, 24);
   await g.login(user.trim(), pass);
   return g.accountKey;
 }
@@ -31,8 +33,8 @@ export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ error: 'Pathwise database is not connected yet. Wait for the latest deployment.' }, 503);
   try {
     const body = await request.json();
-    const { user, pass } = await credentials(env, body);
-    const accountKey = await identity(user, pass);
+    const { user, pass, school } = await credentials(env, body);
+    const accountKey = await identity(user, pass, school);
     await env.DB.prepare('CREATE TABLE IF NOT EXISTS student_data (account_key TEXT PRIMARY KEY, data_json TEXT NOT NULL, updated_at TEXT NOT NULL)').run();
     if (body.action === 'load') {
       const row = await env.DB.prepare('SELECT data_json, updated_at FROM student_data WHERE account_key = ?').bind(accountKey).first();

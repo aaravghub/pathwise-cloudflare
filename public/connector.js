@@ -164,7 +164,7 @@
     S.currentMp = d.currentMarkingPeriod || S.markingPeriod;
     S.courses = S.markingPeriods[S.markingPeriod] || hydrate(d.courses || [], savedPeriods[S.markingPeriod]);
     S.markingPeriods[S.markingPeriod] = S.courses;
-    S.schedule = Array.isArray(d.schedule) ? d.schedule : []; S.school='sb'; S.demo=0; S.auth=1; S.open=null;
+    S.schedule = Array.isArray(d.schedule) ? d.schedule : []; if (d.school !== S.district) S.school = clubSchoolFor(d.school || 'sb'); S.district = d.school || 'sb'; S.demo=0; S.auth=1; S.open=null;
     if (d.accountKey) S.accountKey=d.accountKey;
     if (d.name) S.name=d.name; else if (identityChanged) S.name='Genesis Student';
     if (Number(d.grade)>=9 && Number(d.grade)<=12) S.grade=Number(d.grade); else if (identityChanged) S.grade=0;
@@ -213,13 +213,15 @@
     const u = document.getElementById('gu'), p = document.getElementById('gp');
     const user = u && u.value.trim(), pass = p && p.value;
     if (!user || !pass) { note('Enter your Genesis username and password.'); (user ? p : u)?.focus(); return; }
+    const school = window.pwDistrict ? window.pwDistrict() : 'sb';
+    if (!school) { note("Pick your district from the list, or paste your district's Genesis login address."); document.getElementById('gs')?.focus(); return; }
     showLoginLoading();
     const status = document.getElementById('pw-load-status-text');
     try {
       if (status) status.textContent = 'Connecting to Genesis…';
-      const d = await post('/api/login', { user, pass });
+      const d = await post('/api/login', { user, pass, school });
       if (status) status.textContent = 'Loading your saved Pathwise notes and homework…';
-      credentials = d.session ? { session: d.session } : { user, pass }; delete d.session;
+      credentials = d.session ? { session: d.session } : { user, pass, school }; delete d.session;
       if (credentials.session) localStorage.setItem(SESSION_KEY, credentials.session); else localStorage.removeItem(SESSION_KEY);
       localStorage.setItem('pathwise:signed-in', '1'); // the landing page sends real users straight to /app
       if (!credentials.session) setTimeout(() => toast('Signed in, but the server could not create a saved sign-in, so a reload will ask you to sign in again.', 9000), 800);
