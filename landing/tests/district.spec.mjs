@@ -23,3 +23,15 @@ assert.ok(await p.evaluate(() => SCH.livingston.c.length > 90 && SCH.robbinsvill
 assert.deepEqual(errs, []);
 console.log('district spec ok', sent.length, 'logins sent');
 await b.close();
+// Catalogs: a Livingston student gets Livingston courses in the planner, South Brunswick keeps its own.
+{
+  const b2 = await chromium.launch(); const q = await b2.newPage(); const e2 = [];
+  q.on('pageerror', e => e2.push(String(e)));
+  await q.goto('http://localhost:4180/app/?demo=1'); await q.waitForTimeout(800);
+  const r = await q.evaluate(() => ({ sb: schoolCat('sb').length, liv: schoolCat('livingston').length, eb: schoolCat('eastbrunswick').length, none: schoolCat('demo').length,
+    njs: Object.keys(NJ_SCH).length, bad: Object.values(NJ_CAT).flatMap(c => parseCat(c.t)).filter(c => !c.n || !(c.g >= 9 && c.g <= 12) || !['CP', 'Honors', 'AP'].includes(c.l)).length }));
+  assert.ok(r.sb > 80 && r.liv > 300 && r.eb > 150 && r.none === 0, JSON.stringify(r)); assert.equal(r.bad, 0);
+  await q.evaluate(() => { S.school = 'livingston'; S.goal = 'eng'; TAB = 'plan'; render(); });
+  const txt = await q.textContent('body'); assert.ok(/Livingston High School 2026-27 program of studies/.test(txt), 'catalog note');
+  assert.deepEqual(e2, []); console.log('catalog spec ok', JSON.stringify(r)); await b2.close();
+}
