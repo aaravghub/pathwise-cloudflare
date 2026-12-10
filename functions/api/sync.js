@@ -1,14 +1,17 @@
 import { createHash } from 'node:crypto';
 import { Genesis, pull } from '../../lib/genesis.js';
 import { credentials } from '../../lib/session.js';
+import { genesisBase, accountSeed } from '../../lib/schools.js';
 
 export async function onRequestPost({ request, env }) {
   try {
     const body = await request.json().catch(() => ({}));
-    const { user, pass } = await credentials(env, body);
+    const { user, pass, school } = await credentials(env, body);
     if (typeof user !== 'string' || typeof pass !== 'string' || !user.trim() || !pass) return Response.json({ error: 'Session is not available. Sign in again.' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
-    const g = new Genesis();
-    g.accountKey = createHash('sha256').update(user.trim().toLowerCase()).digest('hex').slice(0, 24);
+    const base = genesisBase(school);
+    const g = new Genesis(base);
+    g.school = base;
+    g.accountKey = createHash('sha256').update(accountSeed(base, user)).digest('hex').slice(0, 24);
     await g.login(user.trim(), pass);
     return Response.json(await pull(g, { includeHistorical: false }), { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
