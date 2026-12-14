@@ -56,7 +56,7 @@
       overlay.setAttribute('role', 'status');
       overlay.setAttribute('aria-live', 'polite');
       overlay.innerHTML = '<div class="pw-load-inner"><svg class="pw-load-path" viewBox="0 0 64 64" aria-hidden="true"><path class="track" d="M8 46c12 0 10-21 23-21s9 14 25 14"/><path class="draw" pathLength="1" d="M8 46c12 0 10-21 23-21s9 14 25 14"/><circle class="goal" cx="56" cy="39" r="3.2"/></svg>'
-        + '<h1>Getting your school day ready</h1><p class="pw-load-sub">Pathwise is reading Genesis for you. This usually takes 20 to 40 seconds; keep this tab open.</p>'
+        + '<h1>Getting your school day ready</h1><p class="pw-load-sub">Pathwise is reading Genesis for you. Your schedule and grades show first; assignments keep loading after that.</p>'
         + '<ol class="pw-load-steps">' + LOAD_STEPS.map(([,t]) => '<li>' + t + '</li>').join('') + '</ol>'
         + '<p class="pw-load-time"><span id="pw-load-status-text">Connecting to Genesis…</span> · <span id="pw-load-secs">0 s</span></p></div>';
       if (!document.getElementById('pw-load-css')) { const st = document.createElement('style'); st.id = 'pw-load-css'; st.textContent = LOAD_CSS; document.head.appendChild(st); }
@@ -151,8 +151,14 @@
     const savedPeriods = !identityChanged ? { ...(S.markingPeriods || {}) } : {};
     if (!identityChanged && S.markingPeriod && S.courses) savedPeriods[S.markingPeriod] = S.courses;
     // Merge per period: keep targets and hand-added grades, and keep saved assignments for periods Genesis sent grades-only.
+    // Genesis shows the due date, not when a score was posted. Stamp each score with the sync that first saw it
+    // (or saw it change), so Newest grades can list a just-entered score for an old test first. First sync: no stamps.
+    const known = Object.keys(savedPeriods).length > 0, now = Date.now();
+    const stamp = (k, o) => { if (!known || !o || !(o.cats || []).some(c => (c.items || []).length)) return; (k.cats || []).forEach(c => { const oc = o && (o.cats || []).find(x => x.n === c.n);
+      (c.items || []).forEach(i => { if (i.h) return; const p = oc && oc.items.find(x => !x.h && (i.id ? x.id === i.id : x.n === i.n));
+        if (!p) i.seen = now; else if (+(p.os ?? p.s) !== +i.s || +(p.om ?? p.m) !== +i.m) i.seen = now; else if (p.seen) i.seen = p.seen; }); }); };
     const hydrate = (incoming, prev) => { const old = new Map((prev || []).map(k => [k.n,k])); return (incoming || []).map(raw => {
-      const k = structuredClone(raw), o = old.get(k.n); k.target = o && Number.isFinite(+o.target) ? +o.target : 90;
+      const k = structuredClone(raw), o = old.get(k.n); k.target = o && Number.isFinite(+o.target) ? +o.target : 90; stamp(k, o);
       if (o && o.mp && o.mp === k.mp && !(k.cats || []).length && (o.cats || []).length) k.cats = structuredClone(o.cats);   // same period only
       else if (o) (k.cats || []).forEach(c => { const oc=(o.cats||[]).find(x=>x.n===c.n); if(oc) c.items.push(...oc.items.filter(i=>i.h)); });
       return k;
@@ -209,6 +215,21 @@
     }
     syncBusy = false; b.disabled = false; b.classList.remove('busy'); syncUI();
   });
+  // After a quick sign-in: fetch assignments and past periods, then swap them in without closing what's open.
+  async function loadDetails() {
+    window.pwLoadingDetail = 1; syncBusy = true; syncUI(); render();
+    try {
+      const d = await post('/api/sync', { ...credentials, full: true }), personalBefore = cloudReady ? personalSnapshot() : null;
+      // what the student is looking at by the time the data arrives
+      const keepTab = TAB, keepOpen = S.open != null && S.courses[S.open] ? S.courses[S.open].n : null, keepMp = S.markingPeriod;
+      window.pwLoadingDetail = 0; adopt(d); if (personalBefore) applyPersonalData(personalBefore);
+      if (keepMp && S.markingPeriods[keepMp] && keepMp !== S.markingPeriod) { S.markingPeriods[S.markingPeriod] = S.courses; S.markingPeriod = keepMp; S.courses = S.markingPeriods[keepMp]; }
+      TAB = keepTab; if (keepOpen) { const i = S.courses.findIndex(k => k.n === keepOpen); S.open = i >= 0 ? i : null; }
+      lastFingerprint = gradeFingerprint(d); localStorage.setItem('pathwise:lastSync', String(Date.now()));
+      toast('Assignments loaded. Grades auto-sync every 10 minutes while this tab stays open.');
+    } catch (e) { window.pwLoadingDetail = 0; toast('Signed in, but assignments did not load: ' + e.message + '. Use Sync now to retry.', 9000); }
+    finally { syncBusy = false; syncUI(); render(); }
+  }
   async function attemptLogin() {
     const u = document.getElementById('gu'), p = document.getElementById('gp');
     const user = u && u.value.trim(), pass = p && p.value;
@@ -219,7 +240,9 @@
     const status = document.getElementById('pw-load-status-text');
     try {
       if (status) status.textContent = 'Connecting to Genesis…';
-      const d = await post('/api/login', { user, pass, school });
+      // Quick sign-in: this period's grades and the schedule. Assignments and past periods load right after, in the background.
+      const d = await post('/api/login', { user, pass, school, quick: true });
+      const pre = d.personal; delete d.personal;
       if (status) status.textContent = 'Loading your saved Pathwise notes and homework…';
       credentials = d.session ? { session: d.session } : { user, pass, school }; delete d.session;
       if (credentials.session) localStorage.setItem(SESSION_KEY, credentials.session); else localStorage.removeItem(SESSION_KEY);
@@ -227,7 +250,7 @@
       if (!credentials.session) setTimeout(() => toast('Signed in, but the server could not create a saved sign-in, so a reload will ask you to sign in again.', 9000), 800);
       localStorage.setItem('pathwise:lastSync', String(Date.now())); cloudReady = false; lastFingerprint = gradeFingerprint(d); p.value = '';
       let savedPersonal = null, personalLoaded = false;
-      try { savedPersonal = await loadPersonalData(); personalLoaded = true; }
+      try { savedPersonal = pre ? pre.data : await loadPersonalData(); personalLoaded = true; }
       catch (cloudError) { console.warn('[Pathwise] Personal-data load failed:', cloudError.message); }
       adopt(d);
       if (savedPersonal) applyPersonalData(savedPersonal);
@@ -240,7 +263,8 @@
       }
       hideLoginLoading();
       note('');
-      toast(d.scheduleWarning ? 'Genesis connected, but schedule needs attention: ' + d.scheduleWarning : 'Connected. Grades will auto-sync every 10 minutes while this tab stays open.');
+      if (d.scheduleWarning) toast('Genesis connected, but schedule needs attention: ' + d.scheduleWarning, 8000);
+      if (d.quick) loadDetails();
     } catch (err) {
       hideLoginLoading();
       if (err.debug) console.error('Pathwise gradebook parser diagnostics:', err.debug);

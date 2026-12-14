@@ -69,6 +69,12 @@ const pooledOk = await p.evaluate(() => {
   return { a: +a.toFixed(2), b: +b.toFixed(2) };
 });
 assert.deepEqual(pooledOk, { a: 82.5, b: 80 });
+// newest grades: a score posted today for an old test comes first
+const top = await p.evaluate(() => { const k = S.courses[S.courses.length - 1], it = k.cats.find(c => c.items.length).items[0]; it.due = '01/02/2020'; it.seen = Date.now(); return [newestGrades()[0].it.n, it.n]; });
+assert.equal(top[0], top[1], 'just-posted score is newest');
+// charts render without errors on both pages
+await p.evaluate(i => { S.gpaScope = null; S.open = null; render(); S.open = i; render(); }, i);
+assert.ok(await p.$('#cgr svg.ring'), 'grade ring');
 assert.deepEqual(errs, []);
 console.log('whatif spec ok');
 await b.close();
