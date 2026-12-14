@@ -41,6 +41,7 @@ public class MainActivity extends Activity {
     col.setPadding(pad, dp(18), pad, dp(36));
     scroll.addView(col);
     setContentView(scroll);
+    scroll.requestFocus();   // the bezel/crown scrolls
   }
 
   @Override protected void onResume() {
@@ -120,13 +121,22 @@ public class MainActivity extends Activity {
     for (int i = 0; courses != null && i < courses.length(); i++) {
       JSONObject k = courses.optJSONObject(i); if (k == null) continue;
       Double gr = Grades.grade(k);
-      LinearLayout row = new LinearLayout(this);
-      row.setOrientation(LinearLayout.HORIZONTAL); row.setPadding(0, dp(5), 0, dp(5));
-      TextView name = text(k.optString("n"), 13, false, 0xFFFFFFFF); name.setGravity(Gravity.START);
-      row.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
-      TextView val = text(gr == null ? "—" : Math.round(gr) + " " + Grades.letter(gr), 13, true, gr == null ? 0xFFA9BDB4 : gr >= 90 ? 0xFF3FBF8F : gr >= 80 ? 0xFFFFFFFF : 0xFFFFB86B);
-      row.addView(val);
+      LinearLayout row = Ui.row(this, k.optString("n") + "  ›", 13, gr == null ? "—" : Math.round(gr) + " " + Grades.letter(gr), Ui.gradeColor(gr));
+      final int idx = i;
+      row.setClickable(true); row.setBackgroundResource(android.R.drawable.list_selector_background);
+      row.setOnClickListener(v -> startActivity(new android.content.Intent(this, ClassActivity.class).putExtra("i", idx)));   // every assignment in that class
       add(row);
+    }
+    List<Grades.Recent> recent = Grades.newest(courses, 5);
+    if (!recent.isEmpty()) {
+      add(text("Newest grades", 13, true, 0xFFFFFFFF)).setPadding(0, dp(10), 0, dp(2));
+      for (Grades.Recent r : recent) {
+        LinearLayout card = Ui.card(this);
+        card.addView(Ui.row(this, r.name, 12, Math.round(r.pct) + "%", Ui.gradeColor(r.pct)));
+        TextView course = Ui.text(this, r.course, 10, false, Ui.MUTED); course.setGravity(Gravity.START); card.addView(course);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.topMargin = dp(4);
+        col.addView(card, lp);
+      }
     }
     if (!today.isEmpty()) {
       add(text("Today", 13, true, 0xFFFFFFFF)).setPadding(0, dp(10), 0, dp(2));

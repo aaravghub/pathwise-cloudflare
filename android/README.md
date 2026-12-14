@@ -3,11 +3,13 @@
 Two apps in one Gradle project. Both use the package name `me.aaravgupta.pathwise`, so they publish under one Google Play listing.
 
 - **phone/** shows the Pathwise website (`https://pathwise.aaravgupta.me/app/`) full screen. Sign-in, grades and notes work exactly like the site.
-- **wear/** is a native watch app with a GPA ring, the class you're in or the next one, this period's grades and today's classes.
+- **wear/** is a native watch app with a GPA ring, the class you're in or the next one, this period's grades (tap a class to see every assignment by category), newest grades and today's classes.
+  - **Tiles** (long-press the watch face's tile strip, or Galaxy Wearable → Tiles): *GPA*, *Class grades*, *Newest grades*, and *Pathwise*, which shows all three and moves to the next on each tap.
+  - "Newest" means the watch first saw that score (or saw it change) in a sync, so a grade just entered for an old test still shows first.
   - **Pairing:** the watch shows a 6-digit code. On the phone, open Pathwise → Settings → Connect a watch and type the code. Nobody types a password on the watch.
   - **Staying signed in:** each sync renews the watch's sign-in for 30 days, and a background job syncs every 4 hours. The watch only signs out if Genesis stops accepting the login, for example after a password change.
 
-Both apps are plain Java with no extra libraries.
+Both apps are plain Java. The phone app uses no libraries; the watch app uses only the AndroidX Tiles libraries.
 
 ## Build
 
