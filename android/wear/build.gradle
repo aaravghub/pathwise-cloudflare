@@ -15,3 +15,9 @@ android {
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 apply from: rootProject.file('signing.gradle')
+dependencies {
+  // Tiles: the watch's swipe-left cards
+  implementation 'androidx.wear.tiles:tiles:1.4.1'
+  implementation 'androidx.wear.protolayout:protolayout:1.2.1'
+  implementation 'androidx.concurrent:concurrent-futures:1.2.0'
+}

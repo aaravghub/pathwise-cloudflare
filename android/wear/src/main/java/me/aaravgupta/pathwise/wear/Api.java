@@ -38,15 +38,18 @@ final class Api {
     return json;
   }
 
-  /** Quick sync: this period's grades and today's schedule, plus a renewed sign-in. Saves both. */
+  /** Sync this period's grades with every assignment, and today's schedule, plus a renewed sign-in. Saves both and refreshes the tiles. */
   static void sync(Store store) throws Exception {
     String session = store.session();
     if (session == null) throw new Failure(401, "Not connected");
     try {
-      JSONObject d = post("/api/sync", new JSONObject().put("session", session).put("quick", true), 90000);
+      JSONObject d = post("/api/sync", new JSONObject().put("session", session), 120000);
       String renewed = d.optString("session", "");
       d.remove("session");
+      d.remove("markingPeriods");                     // other periods: not shown on the watch, and large
+      Store.stampSeen(d, store.data());
       store.saveSync(renewed.isEmpty() ? session : renewed, d);
+      Tiles.refreshAll(store.context());
     } catch (Failure f) {
       if (f.signedOut()) store.signOut();
       throw f;
