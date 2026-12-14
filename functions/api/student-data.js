@@ -47,6 +47,10 @@ export async function onRequestPost({ request, env }) {
         .bind(accountKey, JSON.stringify(data), updatedAt).run();
       return json({ ok: true, updatedAt });
     }
+    if (body.action === 'delete') {
+      await env.DB.prepare('DELETE FROM student_data WHERE account_key = ?').bind(accountKey).run();
+      return json({ ok: true });
+    }
     return json({ error: 'Unsupported action.' }, 400);
   } catch (e) {
     const msg = String(e?.message || 'Could not access saved Pathwise data.');

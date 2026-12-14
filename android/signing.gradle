@@ -1,0 +1,8 @@
+// Release signing reads android/keystore.properties (never committed):
+//   storeFile=C:/path/to/upload.jks  storePassword=...  keyAlias=upload  keyPassword=...
+def f = rootProject.file('keystore.properties')
+if (f.exists()) {
+  def p = new Properties(); f.withInputStream { p.load(it) }
+  android.signingConfigs { release { storeFile file(p.storeFile); storePassword p.storePassword; keyAlias p.keyAlias; keyPassword p.keyPassword } }
+  android.buildTypes.release.signingConfig android.signingConfigs.release
+}

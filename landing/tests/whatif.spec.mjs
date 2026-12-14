@@ -75,6 +75,18 @@ assert.equal(top[0], top[1], 'just-posted score is newest');
 // charts render without errors on both pages
 await p.evaluate(i => { S.gpaScope = null; S.open = null; render(); S.open = i; render(); }, i);
 assert.ok(await p.$('#cgr svg.ring'), 'grade ring');
+// GPA shows three decimals on tap (phones) and hover (mouse)
+await p.evaluate(() => { S.open = null; TAB = 'grades'; render(); });
+const gv = p.locator('[data-v3]').first(), v2 = await gv.textContent(), v3 = await gv.getAttribute('data-v3');
+assert.match(v3, /^\d\.\d{3}$/);
+await gv.hover(); assert.equal(await gv.textContent(), v3, 'hover'); await p.locator('h2').first().hover(); assert.equal(await gv.textContent(), v2, 'hover off');
+const tap = () => gv.dispatchEvent('pointerup', { pointerType: 'touch', bubbles: true });
+await tap(); assert.equal(await gv.textContent(), v3, 'tap'); await tap(); assert.equal(await gv.textContent(), v2, 'tap again');
+// shortcut URL opens a tab; Settings has Connect a watch
+await p.goto('http://localhost:4180/app/?tab=grades'); await p.waitForTimeout(400);
+assert.equal(await p.evaluate(() => TAB), 'grades');
+await p.evaluate(() => { TAB = 'set'; render(); }); assert.match(await p.textContent('#main'), /Connect a watch/);
+await p.click('button[data-act="pairwatch"]'); assert.match(await p.textContent('#pairmsg'), /6-digit/);
 assert.deepEqual(errs, []);
 console.log('whatif spec ok');
 await b.close();

@@ -177,9 +177,11 @@
     save(); render();
     if (window.pathwiseMaybeTour) setTimeout(window.pathwiseMaybeTour, 250);
   }
+  // Sync replies carry a renewed sealed sign-in; keep it so the 30-day window restarts.
+  function renewSession(d) { if (d && d.session) { if (credentials && credentials.session) { credentials = { session: d.session }; localStorage.setItem(SESSION_KEY, d.session); } } if (d) delete d.session; }
   async function syncFromGenesis({ manual = false } = {}) {
     if (!credentials) throw new Error('Sign in again to sync.');
-    const d = await post('/api/sync', credentials), nextFingerprint = gradeFingerprint(d);
+    const d = await post('/api/sync', credentials); renewSession(d); const nextFingerprint = gradeFingerprint(d);
     const changed = !!lastFingerprint && nextFingerprint !== lastFingerprint;
     const personalBefore = cloudReady ? personalSnapshot() : null;
     adopt(d);
@@ -219,7 +221,7 @@
   async function loadDetails() {
     window.pwLoadingDetail = 1; syncBusy = true; syncUI(); render();
     try {
-      const d = await post('/api/sync', { ...credentials, full: true }), personalBefore = cloudReady ? personalSnapshot() : null;
+      const d = await post('/api/sync', { ...credentials, full: true }); renewSession(d); const personalBefore = cloudReady ? personalSnapshot() : null;
       // what the student is looking at by the time the data arrives
       const keepTab = TAB, keepOpen = S.open != null && S.courses[S.open] ? S.courses[S.open].n : null, keepMp = S.markingPeriod;
       window.pwLoadingDetail = 0; adopt(d); if (personalBefore) applyPersonalData(personalBefore);
@@ -230,6 +232,10 @@
     } catch (e) { window.pwLoadingDetail = 0; toast('Signed in, but assignments did not load: ' + e.message + '. Use Sync now to retry.', 9000); }
     finally { syncBusy = false; syncUI(); render(); }
   }
+  // Settings → Connect a watch. Only a real sign-in (a sealed session) can approve a watch.
+  // Settings → Delete my saved data. Stops cloud saving for this sign-in so the next keystroke doesn't re-upload it.
+  window.pwDeleteSaved = () => credentials ? post('/api/student-data', { ...credentials, action: 'delete' }).then(r => { cloudReady = false; return r; }) : Promise.reject(new Error('Sign in with Genesis again first.'));
+  window.pwApprovePair = code => credentials && credentials.session ? post('/api/pair', { session: credentials.session, action: 'approve', code }) : Promise.reject(new Error('Sign in with Genesis again, then connect the watch.'));
   async function attemptLogin() {
     const u = document.getElementById('gu'), p = document.getElementById('gp');
     const user = u && u.value.trim(), pass = p && p.value;
