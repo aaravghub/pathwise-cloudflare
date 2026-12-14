@@ -1,0 +1,21 @@
+{
+  "name": "Pathwise",
+  "short_name": "Pathwise",
+  "description": "Your schedule, grades, GPA and what-ifs from Genesis.",
+  "id": "/app/",
+  "start_url": "/app/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#EEF4F1",
+  "theme_color": "#0F6B4F",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Grades", "url": "/app/?tab=grades", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Schedule", "url": "/app/?tab=sched", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

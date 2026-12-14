@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy · Pathwise</title>
+<meta name="description" content="What Pathwise reads, what it keeps, and how to delete it.">
+<link rel="canonical" href="https://pathwise.aaravgupta.me/privacy">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<style>
+body{margin:0;background:#EEF4F1;color:#14201B;font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:48px 22px 64px}
+h1{font-size:34px;line-height:1.15;margin:0 0 6px}h2{font-size:20px;margin:32px 0 6px}
+p,li{margin:0 0 10px}a{color:#0F6B4F;font-weight:600}.mu{color:#4A5A53;font-size:15px}
+footer{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;max-width:680px;margin:0 auto;padding:0 22px 40px;font-size:14px;color:#4A5A53}
+</style>
+</head>
+<body>
+<main>
+<h1>Privacy</h1>
+<p class="mu">Applies to the Pathwise website and the Pathwise apps for Android phones and Wear OS watches. Updated December 14, 2026.</p>
+
+<h2>What Pathwise reads</h2>
+<p>When you sign in, Pathwise uses your Genesis username and password to sign in to your district’s Genesis parent portal and read your schedule, grades and assignments. It only reads; it never changes anything in Genesis.</p>
+
+<h2>Your password</h2>
+<ul>
+<li>It is sent over HTTPS to the Pathwise server, which uses it to sign in to Genesis.</li>
+<li>The server returns an encrypted sign-in (AES-GCM) that only the Pathwise server can open. Your device keeps that, not your password in readable form, so you stay signed in. It lasts 30 days and renews each time Pathwise syncs.</li>
+<li>Pathwise’s database never holds your password in readable form. While a watch is pairing, it holds the watch’s encrypted sign-in for at most 10 minutes.</li>
+</ul>
+
+<h2>What is stored, and where</h2>
+<ul>
+<li><b>On your device:</b> your grades, schedule and assignments, and the encrypted sign-in. Signing out removes the sign-in from that device.</li>
+<li><b>On the Pathwise server:</b> things you save in the app, like notes, homework, college and club plans, and settings. They are filed under a code made from your district and username, not your name.</li>
+<li><b>Watch pairing:</b> the 6-digit code and your watch’s encrypted sign-in are deleted as soon as the watch collects them, or after 10 minutes.</li>
+</ul>
+
+<h2>What Pathwise doesn’t do</h2>
+<p>No ads, no analytics or tracking, and your data is never sold or shared. Pathwise runs on Cloudflare. The website loads fonts from Google Fonts, so Google sees your IP address when the page loads.</p>
+
+<h2>Deleting your data</h2>
+<p>In Pathwise, open Settings and choose <b>Delete my saved data</b>. That removes your notes and plans from the Pathwise server. Signing out (or uninstalling the app) removes everything stored on that device.</p>
+
+<h2>Questions</h2>
+<p>Pathwise is a student project and isn’t affiliated with Genesis or any school. Reach the developer through <a href="https://aaravgupta.me">aaravgupta.me</a>.</p>
+</main>
+<footer><a href="/">Pathwise home</a><a href="https://aaravgupta.me">Built by Aarav Gupta</a></footer>
+</body>
+</html>
