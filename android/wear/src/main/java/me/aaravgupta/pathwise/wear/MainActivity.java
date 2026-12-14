@@ -144,13 +144,18 @@ public class MainActivity extends Activity {
     new Thread(() -> { try { w.run(); } catch (Exception e) { ui.post(() -> { f.on(e); if (retry != null) retry.setOnClickListener(v -> startPairing()); }); } }).start();
   }
   private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
-  private <T extends View> T add(T v) { col.addView(v, new LinearLayout.LayoutParams(-1, -2)); if (v instanceof RingView) ((LinearLayout.LayoutParams) v.getLayoutParams()).width = -2; return v; }
+  private <T extends View> T add(T v) { if (v instanceof Button) { col.addView(v); return v; } col.addView(v, new LinearLayout.LayoutParams(-1, -2)); if (v instanceof RingView) ((LinearLayout.LayoutParams) v.getLayoutParams()).width = -2; return v; }
   private TextView text(String s, int sp, boolean bold, int color) {
     TextView t = new TextView(this); t.setText(s); t.setTextSize(sp); t.setTextColor(color); t.setGravity(Gravity.CENTER);
     if (bold) t.setTypeface(Typeface.DEFAULT_BOLD); t.setPadding(0, dp(2), 0, dp(2)); return t;
   }
   private Button button(String s, View.OnClickListener l) {
-    Button b = new Button(this); b.setText(s); b.setAllCaps(false); b.setOnClickListener(l); return b;
+    Button b = new Button(this); b.setText(s); b.setAllCaps(false); b.setOnClickListener(l);
+    // the device theme's default button is light grey with white text on Samsung watches: unreadable
+    android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(); bg.setColor(0xFF3FBF8F); bg.setCornerRadius(dp(24));
+    b.setBackground(bg); b.setTextColor(0xFF06261A); b.setTypeface(Typeface.DEFAULT_BOLD); b.setTextSize(14); b.setStateListAnimator(null);
+    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, dp(44)); lp.gravity = Gravity.CENTER_HORIZONTAL; lp.topMargin = dp(8); b.setLayoutParams(lp);
+    b.setPadding(dp(22), 0, dp(22), 0); b.setMinWidth(dp(120)); return b;
   }
   private LinearLayout card() {
     LinearLayout c = new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL); c.setPadding(dp(10), dp(8), dp(10), dp(8));
