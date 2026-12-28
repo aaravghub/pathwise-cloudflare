@@ -20,7 +20,7 @@ public class MainActivity extends Activity {
     web = new WebView(this);
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true);
-    s.setDomStorageEnabled(true);          // the app keeps its sign-in and grades in localStorage
+    s.setDomStorageEnabled(true);          // the app keeps its grades in localStorage (the sign-in is a cookie)
     s.setAllowFileAccess(false);
     s.setAllowContentAccess(false);
     web.setWebViewClient(new WebViewClient() {

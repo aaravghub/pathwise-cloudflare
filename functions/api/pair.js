@@ -1,6 +1,7 @@
 // Watch pairing, like signing in to a TV: the watch asks for a 6-digit code and shows it, the signed-in phone
 // approves that code, and the watch's next poll collects its own sealed sign-in. The watch never types a password.
-import { credentials, seal } from '../../lib/session.js';
+import { seal } from '../../lib/session.js';
+import { savedLogin } from '../../lib/auth.js';
 import { genesisBase } from '../../lib/schools.js';
 
 const headers = { 'Cache-Control': 'no-store' };
@@ -27,7 +28,7 @@ export async function onRequestPost({ request, env }) {
     if (body.action === 'approve') {
       const code = String(body.code || '').replace(/\D/g, '');
       if (code.length !== 6) return json({ error: 'Enter the 6-digit code shown on your watch.' }, 400);
-      const { user, pass, school } = await credentials(env, body);
+      const { user, pass, school } = await savedLogin(request, env, body);
       if (!user || !pass) return json({ error: 'Sign in to Pathwise again, then connect the watch.' }, 401);
       const row = await env.DB.prepare('SELECT session FROM watch_pairs WHERE code = ?').bind(code).first();
       if (!row || row.session) return json({ error: 'That code is wrong or expired. Codes last 10 minutes.' }, 404);
@@ -48,7 +49,7 @@ export async function onRequestPost({ request, env }) {
     }
     return json({ error: 'Unsupported action.' }, 400);
   } catch (e) {
-    return json({ error: 'Pairing failed. Try again.' }, 500);
+    return json({ error: e.status ? e.message : 'Pairing failed. Try again.' }, e.status || 500);
   }
 }
 export async function onRequest({ request }) { if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST', ...headers } }); }
