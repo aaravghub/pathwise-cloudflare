@@ -1,16 +1,33 @@
-/** Pathwise Cloudflare connector. Credentials remain in page memory only. */
+/** Pathwise Cloudflare connector. The saved sign-in is an HttpOnly cookie that this script cannot read. */
 (() => {
   'use strict';
   let credentials = null;
-  // A sealed session from /api/login keeps you signed in across reloads; the password itself is never stored.
-  const SESSION_KEY = 'pathwise:session';
-  const dropSession = () => { credentials = null; try { localStorage.removeItem(SESSION_KEY); } catch (_) {} };
+  // COOKIE_KEY only remembers that a sign-in cookie exists. OLD_KEY held the sealed sign-in itself before 2026-12-28;
+  // the first request that uses it moves it into the cookie and deletes it here.
+  const COOKIE_KEY = 'pathwise:cookie-session', OLD_KEY = 'pathwise:session', LOGOUT_KEY = 'pathwise:logout-pending';
+  // Only the server can delete an HttpOnly cookie, so a sign-out made offline is retried on the next load.
+  let loggingOut = Promise.resolve();
+  const serverLogout = () => loggingOut = fetch('/api/logout', { method: 'POST', keepalive: true })
+    .then(r => { if (r.ok) localStorage.removeItem(LOGOUT_KEY); }).catch(() => {});
+  const dropSession = () => {
+    credentials = null;
+    try { localStorage.removeItem(OLD_KEY); localStorage.removeItem(COOKIE_KEY); localStorage.setItem(LOGOUT_KEY, '1'); } catch (_) {}
+    serverLogout();
+  };
   let lastFingerprint = '';
   const j = async (p, o) => {
     const r = await fetch(p, o);
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error(d.error || 'Request failed (' + r.status + ')'); e.status = r.status; e.debug = d.debug; throw e; }
+    if (d.saved) {
+      if (!credentials && p !== '/api/login') dropSession();   // signed out while this was in flight: its cookie must go too
+      else useCookie();
+    }
     return d;
+  };
+  const useCookie = () => {
+    localStorage.setItem(COOKIE_KEY, '1'); localStorage.removeItem(OLD_KEY);
+    if (credentials) credentials = { web: true };
   };
   const post = (p, b) => j(p, {
     method: 'POST', headers: { 'content-type': 'application/json' },
@@ -177,11 +194,9 @@
     save(); render();
     if (window.pathwiseMaybeTour) setTimeout(window.pathwiseMaybeTour, 250);
   }
-  // Sync replies carry a renewed sealed sign-in; keep it so the 30-day window restarts.
-  function renewSession(d) { if (d && d.session) { if (credentials && credentials.session) { credentials = { session: d.session }; localStorage.setItem(SESSION_KEY, d.session); } } if (d) delete d.session; }
   async function syncFromGenesis({ manual = false } = {}) {
     if (!credentials) throw new Error('Sign in again to sync.');
-    const d = await post('/api/sync', credentials); renewSession(d); const nextFingerprint = gradeFingerprint(d);
+    const d = await post('/api/sync', credentials); const nextFingerprint = gradeFingerprint(d);
     const changed = !!lastFingerprint && nextFingerprint !== lastFingerprint;
     const personalBefore = cloudReady ? personalSnapshot() : null;
     adopt(d);
@@ -221,7 +236,7 @@
   async function loadDetails() {
     window.pwLoadingDetail = 1; syncBusy = true; syncUI(); render();
     try {
-      const d = await post('/api/sync', { ...credentials, full: true }); renewSession(d); const personalBefore = cloudReady ? personalSnapshot() : null;
+      const d = await post('/api/sync', { ...credentials, full: true }); const personalBefore = cloudReady ? personalSnapshot() : null;
       // what the student is looking at by the time the data arrives
       const keepTab = TAB, keepOpen = S.open != null && S.courses[S.open] ? S.courses[S.open].n : null, keepMp = S.markingPeriod;
       window.pwLoadingDetail = 0; adopt(d); if (personalBefore) applyPersonalData(personalBefore);
@@ -232,10 +247,10 @@
     } catch (e) { window.pwLoadingDetail = 0; toast('Signed in, but assignments did not load: ' + e.message + '. Use Sync now to retry.', 9000); }
     finally { syncBusy = false; syncUI(); render(); }
   }
-  // Settings → Connect a watch. Only a real sign-in (a sealed session) can approve a watch.
+  // Settings → Connect a watch. Only a saved sign-in can approve a watch.
   // Settings → Delete my saved data. Stops cloud saving for this sign-in so the next keystroke doesn't re-upload it.
   window.pwDeleteSaved = () => credentials ? post('/api/student-data', { ...credentials, action: 'delete' }).then(r => { cloudReady = false; return r; }) : Promise.reject(new Error('Sign in with Genesis again first.'));
-  window.pwApprovePair = code => credentials && credentials.session ? post('/api/pair', { session: credentials.session, action: 'approve', code }) : Promise.reject(new Error('Sign in with Genesis again, then connect the watch.'));
+  window.pwApprovePair = code => credentials && credentials.web ? post('/api/pair', { ...credentials, action: 'approve', code }) : Promise.reject(new Error('Sign in with Genesis again, then connect the watch.'));
   async function attemptLogin() {
     const u = document.getElementById('gu'), p = document.getElementById('gp');
     const user = u && u.value.trim(), pass = p && p.value;
@@ -247,13 +262,15 @@
     try {
       if (status) status.textContent = 'Connecting to Genesis…';
       // Quick sign-in: this period's grades and the schedule. Assignments and past periods load right after, in the background.
+      await loggingOut;   // a late sign-out must not delete the cookie this sign-in is about to set
       const d = await post('/api/login', { user, pass, school, quick: true });
       const pre = d.personal; delete d.personal;
       if (status) status.textContent = 'Loading your saved Pathwise notes and homework…';
-      credentials = d.session ? { session: d.session } : { user, pass, school }; delete d.session;
-      if (credentials.session) localStorage.setItem(SESSION_KEY, credentials.session); else localStorage.removeItem(SESSION_KEY);
+      credentials = d.saved ? { web: true } : { user, pass, school };
+      localStorage.removeItem(LOGOUT_KEY);
+      if (!d.saved) { localStorage.removeItem(COOKIE_KEY); localStorage.removeItem(OLD_KEY); }
       localStorage.setItem('pathwise:signed-in', '1'); // the landing page sends real users straight to /app
-      if (!credentials.session) setTimeout(() => toast('Signed in, but the server could not create a saved sign-in, so a reload will ask you to sign in again.', 9000), 800);
+      if (!d.saved) setTimeout(() => toast('Signed in, but the server could not create a saved sign-in, so a reload will ask you to sign in again.', 9000), 800);
       localStorage.setItem('pathwise:lastSync', String(Date.now())); cloudReady = false; lastFingerprint = gradeFingerprint(d); p.value = '';
       let savedPersonal = null, personalLoaded = false;
       try { savedPersonal = pre ? pre.data : await loadPersonalData(); personalLoaded = true; }
@@ -313,9 +330,10 @@
   }, true);
   // After a reload: pick the saved session back up, restore cloud notes, then refresh grades in the background.
   (async () => {
-    const saved = localStorage.getItem(SESSION_KEY);
-    if (!saved || typeof S === 'undefined' || !S.auth || S.demo) return;
-    credentials = { session: saved }; syncUI();
+    if (localStorage.getItem(LOGOUT_KEY)) { serverLogout(); return; }
+    const old = localStorage.getItem(OLD_KEY);
+    if (!(old || localStorage.getItem(COOKIE_KEY)) || typeof S === 'undefined' || !S.auth || S.demo) return;
+    credentials = old ? { session: old, web: true } : { web: true }; syncUI();
     // Drop the saved session only when the server says the token itself is bad or Genesis rejected the password;
     // a slow or flaky Genesis login on reload must not sign you out.
     const dead = e => e.status === 401 && /session is not available|sign in to genesis again|rejected the login/i.test(e.message);

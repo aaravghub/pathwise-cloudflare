@@ -6,6 +6,10 @@
   "engines": {
     "node": ">=20"
   },
+  "scripts": {
+    "postinstall": "node scripts/headers.mjs",
+    "test": "node lib/auth.test.mjs && node lib/pair.test.mjs && node lib/pull.test.mjs && node lib/schools.test.mjs && node scripts/headers.mjs --check"
+  },
   "dependencies": {
     "cheerio": "^1.0.0"
   },

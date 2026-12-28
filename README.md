@@ -14,8 +14,9 @@ This is a separate Cloudflare Pages version of Pathwise. The original Vercel rep
 
 ## Notes and limitations
 
+- `public/_headers` sets the Content-Security-Policy. It lists a hash for each inline script, so run `node scripts/headers.mjs` after editing one, and `npm test` before pushing.
 - `functions/api/login.js` and `functions/api/sync.js` are Cloudflare Pages Functions replacing Vercel's `api/*.js` handlers.
 - Genesis integration is carried over from the original repository. Cloudflare compatibility and the district's login/parser behavior still need verification; a successful build does not prove live login works.
-- Do not test with a real password until you trust the deployment. Credentials are sent to this project's API over HTTPS for login/sync and held in page memory by the frontend, not stored in a database by these handlers. Frontend Pathwise data may remain in browser localStorage.
+- Do not test with a real password until you trust the deployment. Credentials are sent to this project's API over HTTPS. The API returns them encrypted in an `HttpOnly` cookie (30 days) next to a cookie with the current Genesis session (12 hours); the password is decrypted only when that session has ended. Watches have no cookies and send their encrypted sign-in with each sync. Frontend Pathwise data may remain in browser localStorage.
 - Do not put student passwords, tokens, or secrets in GitHub files. If Genesis requires SSO/MFA, stop rather than trying to bypass it.
 - The frontend's grade calculator and A/B-day schedule UI are copied from the source repository, not rewritten.

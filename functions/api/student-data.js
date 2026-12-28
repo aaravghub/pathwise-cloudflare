@@ -1,22 +1,8 @@
-import { createHash } from 'node:crypto';
-import { Genesis } from '../../lib/genesis.js';
-import { credentials } from '../../lib/session.js';
-import { genesisBase, accountSeed } from '../../lib/schools.js';
+import { signIn } from '../../lib/auth.js';
 
 const headers = { 'Cache-Control': 'no-store' };
 const json = (data, status = 200) => Response.json(data, { status, headers });
 
-async function identity(user, pass, school) {
-  if (typeof user !== 'string' || typeof pass !== 'string' || !user.trim() || !pass) {
-    const e = new Error('Sign in to Genesis again to access your saved Pathwise data.');
-    e.status = 401; throw e;
-  }
-  const base = genesisBase(school);
-  const g = new Genesis(base);
-  g.accountKey = createHash('sha256').update(accountSeed(base, user)).digest('hex').slice(0, 24);
-  await g.login(user.trim(), pass);
-  return g.accountKey;
-}
 const allowed = new Set([
   'notes','done','myClubs','schoolCourses','targets','goal','w','day','clock','tourDone',
   'customColleges','collegeStatus','clubStatus','personalEvents','show','name','grade','school',
@@ -33,8 +19,8 @@ export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ error: 'Pathwise database is not connected yet. Wait for the latest deployment.' }, 503);
   try {
     const body = await request.json();
-    const { user, pass, school } = await credentials(env, body);
-    const accountKey = await identity(user, pass, school);
+    const auth = await signIn(request, env, body), accountKey = auth.g.accountKey;
+    const json = data => Response.json({ ...data, saved: auth.saved || undefined }, { headers: auth.headers });
     await env.DB.prepare('CREATE TABLE IF NOT EXISTS student_data (account_key TEXT PRIMARY KEY, data_json TEXT NOT NULL, updated_at TEXT NOT NULL)').run();
     if (body.action === 'load') {
       const row = await env.DB.prepare('SELECT data_json, updated_at FROM student_data WHERE account_key = ?').bind(accountKey).first();
@@ -51,7 +37,7 @@ export async function onRequestPost({ request, env }) {
       await env.DB.prepare('DELETE FROM student_data WHERE account_key = ?').bind(accountKey).run();
       return json({ ok: true });
     }
-    return json({ error: 'Unsupported action.' }, 400);
+    return Response.json({ error: 'Unsupported action.' }, { status: 400, headers });
   } catch (e) {
     const msg = String(e?.message || 'Could not access saved Pathwise data.');
     const status = e.status || (/rejected the login|could not find a student id|SSO|MFA/i.test(msg) ? 401 : 500);
